@@ -1,0 +1,9 @@
+chromadb
+sentence-transformers
+feedparser
+requests
+newspaper4k
+lxml_html_clean
+
+langchain-core
+langchain-community
