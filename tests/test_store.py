@@ -2,7 +2,7 @@
 
 import pytest
 
-from newsrag.index.store import indexed_urls, upsert_chunks
+from newsrag.index.store import indexed_hashes, indexed_urls, upsert_chunks
 from newsrag.models import Chunk
 
 URL_A = "https://www.cbc.ca/news/story-1"
@@ -14,6 +14,7 @@ def make_chunk(
     url: str = URL_A,
     text: str = "some chunk text",
     chunk_index: int = 0,
+    content_hash: str = "",
 ) -> Chunk:
     return Chunk(
         id=chunk_id,
@@ -23,6 +24,7 @@ def make_chunk(
         published="2026-12-01T10:00:00Z",
         source="www.cbc.ca",
         chunk_index=chunk_index,
+        content_hash=content_hash,
     )
 
 
@@ -58,6 +60,7 @@ def test_metadata_is_stored(collection) -> None:
             "published": "2026-12-01T10:00:00Z",
             "published_ts": 1796119200,
             "chunk_index": 3,
+            "content_hash": "",
         }
     ]
 
@@ -136,3 +139,22 @@ def test_indexed_urls_two_chunks_same_article_is_one_url(collection) -> None:
 
 def test_indexed_urls_empty_on_empty_collection(collection) -> None:
     assert indexed_urls(collection) == set()
+
+
+# --- indexed_hashes ---------------------------------------------------------
+
+
+def test_indexed_hashes_returns_hashes_of_upserted_chunks(collection) -> None:
+    upsert_chunks(
+        collection,
+        [
+            make_chunk("a0", url=URL_A, chunk_index=0, content_hash="hash-a"),
+            make_chunk("a1", url=URL_A, chunk_index=1, content_hash="hash-a"),
+            make_chunk("b0", url=URL_B, chunk_index=0, content_hash="hash-b"),
+        ],
+    )
+    assert indexed_hashes(collection) == {"hash-a", "hash-b"}
+
+
+def test_indexed_hashes_empty_on_empty_collection(collection) -> None:
+    assert indexed_hashes(collection) == set()

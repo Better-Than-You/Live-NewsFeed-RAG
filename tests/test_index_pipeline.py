@@ -18,9 +18,10 @@ URL_B = "https://www.cbc.ca/news/story-2"
 
 
 def make_article(url: str = URL_A, text: str = LONG_TEXT) -> Article:
+    # title varies by URL so articles at different URLs are distinct by content hash
     return Article(
         url=url,
-        title="Test title",
+        title=f"Test title {url}",
         published="2026-12-01T10:00:00Z",
         source="www.cbc.ca",
         text=text,
@@ -144,6 +145,41 @@ def test_only_empty_text_articles_index_nothing(collection) -> None:
     result = index_articles([make_article(URL_A, text="")], collection, SIZE, OVERLAP)
     assert result == (0, 0)
     assert collection.count() == 0
+
+
+def test_same_content_at_two_urls_indexed_once(collection) -> None:
+    first = make_article(URL_A)
+    second = Article(
+        url=URL_B,
+        title=first.title,
+        published=first.published,
+        source="www.theage.com.au",
+        text=first.text,
+    )
+    expected_chunks = len(chunk_article(first, SIZE, OVERLAP))
+
+    result = index_articles([first, second], collection, SIZE, OVERLAP)
+
+    assert result == (1, expected_chunks)
+    assert collection.count() == expected_chunks
+    assert indexed_urls(collection) == {URL_A}
+
+
+def test_new_url_with_indexed_content_is_skipped(collection) -> None:
+    index_articles([make_article(URL_A)], collection, SIZE, OVERLAP)
+    count_before = collection.count()
+
+    mirror = Article(
+        url=URL_B,
+        title=make_article(URL_A).title,
+        published="2026-12-01T12:00:00Z",
+        source="www.theage.com.au",
+        text=LONG_TEXT,
+    )
+
+    assert index_articles([mirror], collection, SIZE, OVERLAP) == (0, 0)
+    assert collection.count() == count_before
+    assert indexed_urls(collection) == {URL_A}
 
 
 def test_article_already_indexed_is_skipped_new_one_indexed(collection) -> None:
