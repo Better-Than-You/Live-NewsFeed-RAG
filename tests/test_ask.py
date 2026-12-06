@@ -1,5 +1,7 @@
 """Tests for newsrag.ask: ask() filters and wiring, and format_answer() rendering."""
 
+from dataclasses import replace
+
 import newsrag.ask as ask_module
 from newsrag.ask import ask, format_answer
 from newsrag.config import Settings
@@ -18,8 +20,8 @@ NOW_TEXT = "2026-12-06T00:00:00Z"
 
 
 def no_key_settings() -> Settings:
-    """Settings with no API key, so ask() never reaches an LLM."""
-    return Settings()
+    """Settings with no API key (ask() never reaches an LLM) and plain vector search."""
+    return replace(Settings(), retriever="vector")
 
 
 def make_chunk(

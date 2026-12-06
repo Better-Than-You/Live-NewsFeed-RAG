@@ -8,7 +8,7 @@ from newsrag.config import Settings, get_settings
 from newsrag.generate.answerer import answer
 from newsrag.index.store import get_collection
 from newsrag.models import Answer
-from newsrag.retrieve.retriever import retrieve
+from newsrag.retrieve.search import search
 
 SECONDS_PER_DAY = 86400
 
@@ -30,7 +30,9 @@ def ask(
         )
     # Only articles published within the last `days` days when a window is given
     since_ts = int(time.time()) - days * SECONDS_PER_DAY if days else None
-    chunks = retrieve(collection, question, k or settings.top_k, source, since_ts)
+    chunks = search(
+        collection, question, k or settings.top_k, source, since_ts, strategy=settings.retriever
+    )
     return answer(question, chunks, settings)
 
 
