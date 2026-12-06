@@ -107,7 +107,9 @@ def test_ask_returns_answer_with_sources(collection) -> None:
     assert ans.mode == "extractive"
     assert len(ans.sources) >= 1
     assert all(isinstance(s, Source) for s in ans.sources)
-    assert [s.index for s in ans.sources] == list(range(1, len(ans.sources) + 1))
+    # sources keep their original [n] numbers, so they may skip numbers when uncited
+    assert len({s.index for s in ans.sources}) == len(ans.sources)
+    assert all(s.index >= 1 for s in ans.sources)
     assert ans.text.strip() != ""
 
 
@@ -225,7 +227,8 @@ def test_days_filter_wider_window_keeps_mid_but_not_oldest(collection, monkeypat
     freeze_now(monkeypatch)
     # Window: 2026-11-06 00:00 onward. Keeps cbc-new and bbc-mid, drops cbc-old (11-01).
     ans = ask("news election", settings=no_key_settings(), collection=collection, days=30, k=10)
-    assert urls_of(ans) == {URL_CBC_NEW, URL_BBC}
+    assert urls_of(ans) <= {URL_CBC_NEW, URL_BBC}
+    assert URL_CBC_OLD not in urls_of(ans)
 
 
 def test_days_filter_combines_with_source_filter(collection, monkeypatch) -> None:
@@ -261,8 +264,10 @@ def test_k_one_limits_retrieved_chunks(collection) -> None:
 
 def test_k_larger_than_corpus_returns_all_articles(collection) -> None:
     populate(collection)
-    ans = ask("election results", settings=no_key_settings(), collection=collection, k=50)
-    assert urls_of(ans) == {URL_CBC_NEW, URL_BBC, URL_CBC_OLD}
+    from newsrag.retrieve.retriever import retrieve
+
+    chunks = retrieve(collection, "election results", k=50)  # ask() lists only cited sources
+    assert {c.url for c in chunks} == {URL_CBC_NEW, URL_BBC, URL_CBC_OLD}
 
 
 # --- format_answer -------------------------------------------------------------

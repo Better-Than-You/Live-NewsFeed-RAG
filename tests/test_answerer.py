@@ -102,10 +102,11 @@ def test_no_key_uses_extractive_mode_and_numbers_sources() -> None:
     ]
     result = answer("election results", chunks, no_key_settings())
     assert result.mode == "extractive"
-    assert [s.index for s in result.sources] == [1, 2]
-    assert [s.url for s in result.sources] == [URL_A, URL_B]
+    # only the article the extractive answer actually cites is listed
+    assert [s.index for s in result.sources] == [1]
+    assert [s.url for s in result.sources] == [URL_A]
     assert result.sources[0].title == "Election A"
-    assert result.sources[1].source == "www.bbc.com"
+    assert result.sources[0].source == "www.cbc.ca"
     assert "[1]" in result.text
 
 
@@ -230,3 +231,24 @@ def test_empty_llm_text_falls_back_to_extractive() -> None:
     settings = replace(Settings(), llm_api_key="k")
     result = answer("central bank rates", [chunk], settings, llm_fn=lambda *a: "   ")
     assert result.mode == "extractive"
+
+
+def _chunk(url: str, text: str) -> RetrievedChunk:
+    return RetrievedChunk(
+        id=url + "-0", text=text, url=url, title=url, published="2026-12-01",
+        source="x.example", chunk_index=0, score=0.9,
+    )
+
+
+def test_only_cited_sources_are_returned() -> None:
+    chunks = [_chunk("https://x.example/a", "Alpha text."), _chunk("https://x.example/b", "Beta text.")]
+    settings = replace(Settings(), llm_api_key="k")
+    result = answer("alpha", chunks, settings, llm_fn=lambda *a: "Alpha happened [2].")
+    assert [s.index for s in result.sources] == [2]
+
+
+def test_all_sources_kept_when_answer_cites_none() -> None:
+    chunks = [_chunk("https://x.example/a", "Alpha text."), _chunk("https://x.example/b", "Beta text.")]
+    settings = replace(Settings(), llm_api_key="k")
+    result = answer("alpha", chunks, settings, llm_fn=lambda *a: "Alpha happened.")
+    assert [s.index for s in result.sources] == [1, 2]
