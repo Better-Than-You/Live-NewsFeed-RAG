@@ -1,27 +1,41 @@
-# Deploy to Hugging Face Spaces (manual, one time)
+# Hosting the demo
 
-The `Dockerfile` is set up for a free Docker Space: it runs as user 1000, serves on port 7860,
-and bakes both models and a demo index (built from `eval/corpus.jsonl`) into the image.
-The hosted demo therefore answers over a **frozen snapshot of news**, not live feeds.
+The demo answers over a **frozen snapshot of news** (`eval/corpus.jsonl`, 846 articles), not live feeds.
+Without an LLM key it answers in extractive mode.
 
-Status: this has not been built or deployed yet. The first Space build is the first real test of the Dockerfile.
+Status: nothing here has been deployed yet.
 
-## Steps
+## Streamlit Community Cloud (free)
 
-1. On huggingface.co, create a token with **write** access (Settings, Access Tokens).
-2. Create a new Space: SDK **Docker**, hardware **CPU basic (free)**, any name, public or private.
-3. From this repo, add the Space as a git remote and push `main` to it:
+The app is `deploy/streamlit/streamlit_app.py`. It builds the index on first start (about a minute), then answers questions. It was tested locally with Streamlit's test runner and the real models.
 
-   ```bash
-   git remote add space https://huggingface.co/spaces/<your-username>/<space-name>
-   git push --force space main
-   ```
+1. Go to share.streamlit.io and sign in with GitHub. Allow access to this repository (it is public).
+2. Click "Create app" and fill in:
+   - Repository: `Better-Than-You/Live-NewsFeed-RAG`, branch `main`
+   - Main file path: `deploy/streamlit/streamlit_app.py`
+   - Python version: 3.13 (under Advanced settings)
+3. Deploy. The first build installs torch and the models, so it takes several minutes.
+4. Optional: in the app's Settings, Secrets, add `LLM_API_KEY = "..."` (and `LLM_MODEL` if you want another model) to get LLM answers.
 
-   When git asks for a password, paste the token. `--force` is needed once because a new Space starts with its own README commit.
-4. Open the Space page and watch the build log. The first build takes several minutes (torch, two models, indexing 846 articles).
-5. Optional: in the Space's Settings, add a secret named `LLM_API_KEY` (and `LLM_MODEL` if you want another model). Without it the app answers in extractive mode.
+Things to watch (not verified): the free tier has a memory limit, and torch plus two models plus the index may come close to it. If the app crashes with an out-of-memory error, set `NEWSRAG_RETRIEVER = "hybrid"` in Secrets; this skips the reranker and uses less memory.
 
-## Notes
-- The free CPU tier sleeps after a period of inactivity and wakes on the next visit.
-- The Space reads the `title`, `sdk`, and `app_port` fields at the top of `README.md`.
-- To update the Space later, push `main` to the `space` remote again.
+## Docker (any host that runs containers)
+
+```bash
+docker build -t newsrag .
+docker run -p 7860:7860 newsrag
+```
+
+The image serves the API and chat page on port 7860 with both models and the demo index baked in. It has not been built yet.
+
+## Hugging Face Spaces
+
+Docker Spaces on free hardware need a PRO subscription (creation failed without it). With PRO, create a Docker Space, add this header to the top of `README.md`, and push `main` to the Space:
+
+```
+---
+title: Live News RAG
+sdk: docker
+app_port: 7860
+---
+```
