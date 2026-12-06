@@ -30,7 +30,7 @@ class BM25Index:
 
 def tokenize(text: str) -> list[str]:
     """Lowercase, split into alphanumeric tokens (numbers kept), and drop stopwords."""
-    return [t for t in re.findall(r"[a-z0-9]+", text.lower()) if t not in _STOPWORDS]
+    return [t for t in re.findall(r"[^\W_]+", text.lower()) if t not in _STOPWORDS]
 
 
 def build_bm25_index(collection: Any) -> BM25Index:

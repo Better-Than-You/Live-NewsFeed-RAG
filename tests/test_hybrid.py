@@ -410,3 +410,7 @@ def test_vector_only_scores_follow_reciprocal_rank(collection) -> None:
     assert [h.id for h in hits] == vector_order
     for rank, hit in enumerate(hits, start=1):
         assert hit.score == pytest.approx(1 / (60 + rank))
+
+
+def test_tokenize_keeps_accented_letters() -> None:
+    assert tokenize("Montréal café") == ["montréal", "café"]
