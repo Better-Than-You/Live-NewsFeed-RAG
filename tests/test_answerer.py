@@ -185,8 +185,8 @@ def test_llm_error_falls_back_to_extractive_without_raising() -> None:
     llm = FailingLLM()
     chunks = [make_hit("a1", "Election results were announced on Sunday.")]
     result = answer("election results", chunks, keyed_settings(), llm_fn=llm)
-    # primary and the default fallback model are both tried before extractive
-    assert llm.calls == 2
+    # primary and both default fallback models are tried before extractive
+    assert llm.calls == 3
     assert result.mode == "extractive"
     assert "[1]" in result.text
     assert [s.index for s in result.sources] == [1]
@@ -343,6 +343,58 @@ def test_default_call_passes_settings_max_retries(monkeypatch) -> None:
     result = answer("alpha", chunks, settings)
     assert result.mode == "llm"
     assert seen == {"max_retries": 4}
+
+
+def test_default_call_fails_fast_on_all_but_last_model(monkeypatch) -> None:
+    retries_seen: list[int] = []
+    models_seen: list[str] = []
+
+    def fake_complete(messages, base_url, model, api_key, **kwargs) -> str:
+        models_seen.append(model)
+        retries_seen.append(kwargs["max_retries"])
+        raise LLMError("LLM request returned HTTP 429")
+
+    monkeypatch.setattr(answerer, "complete", fake_complete)
+    chunks = [_chunk("https://x.example/a", "Alpha text.")]
+    settings = replace(
+        _fallback_settings((FALLBACK, "last/model:free")), llm_max_retries=3
+    )
+    result = answer("alpha", chunks, settings)
+    assert result.mode == "extractive"
+    assert models_seen == [PRIMARY, FALLBACK, "last/model:free"]
+    assert retries_seen == [0, 0, settings.llm_max_retries]
+
+
+def test_default_call_single_model_uses_settings_max_retries(monkeypatch) -> None:
+    retries_seen: list[int] = []
+
+    def fake_complete(messages, base_url, model, api_key, **kwargs) -> str:
+        retries_seen.append(kwargs["max_retries"])
+        raise LLMError("LLM request returned HTTP 503")
+
+    monkeypatch.setattr(answerer, "complete", fake_complete)
+    chunks = [_chunk("https://x.example/a", "Alpha text.")]
+    settings = replace(_fallback_settings(()), llm_max_retries=5)
+    result = answer("alpha", chunks, settings)
+    assert result.mode == "extractive"
+    assert retries_seen == [settings.llm_max_retries]
+
+
+def test_custom_llm_fn_called_with_four_positional_args_only() -> None:
+    calls: list[tuple] = []
+
+    def llm(*args, **kwargs) -> str:
+        calls.append((args, kwargs))
+        return "Alpha happened [1]."
+
+    chunks = [_chunk("https://x.example/a", "Alpha text.")]
+    result = answer("alpha", chunks, _fallback_settings((FALLBACK,)), llm_fn=llm)
+    assert result.mode == "llm"
+    assert len(calls) == 1
+    args, kwargs = calls[0]
+    assert len(args) == 4
+    assert kwargs == {}
+    assert args[2] == PRIMARY
 
 
 # --- model attribution -------------------------------------------------------------

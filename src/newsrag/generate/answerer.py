@@ -2,7 +2,6 @@
 
 import re
 from collections.abc import Callable
-from functools import partial
 
 from newsrag.config import Settings, get_settings
 from newsrag.generate.llm import LLMError, complete, extractive_answer
@@ -35,10 +34,10 @@ def answer(
 ) -> Answer:
     """Answer a question from chunks.
 
-    Tries the primary model, then each fallback model in order (see _model_chain),
-    and returns the first non-empty LLM reply with mode "llm". If the key is unset
+    Tries each model once in order, moving on immediately when one fails; only the
+    last model is retried (settings.llm_max_retries) on rate limits. See _model_chain.
+    Returns the first non-empty LLM reply with mode "llm". If the key is unset
     or every model fails, returns the offline extractive answer with mode "extractive".
-    The default call uses complete() with max_retries=settings.llm_max_retries.
     """
     if not chunks:
         return Answer(NO_CONTEXT_TEXT, [], "none")
@@ -49,11 +48,23 @@ def answer(
 
     # Use the LLM only when a key is configured; never echo the key in output
     if settings.llm_api_key:
-        call = llm_fn or partial(complete, max_retries=settings.llm_max_retries)
         messages = build_messages(question, chunks)
-        for model in _model_chain(settings):
+        models = _model_chain(settings)
+        for position, model in enumerate(models):
             try:
-                text = call(messages, settings.llm_base_url, model, settings.llm_api_key)
+                if llm_fn is not None:
+                    text = llm_fn(messages, settings.llm_base_url, model, settings.llm_api_key)
+                else:
+                    # Fail fast on every model but the last; retry only the last one
+                    is_last = position == len(models) - 1
+                    retries = settings.llm_max_retries if is_last else 0
+                    text = complete(
+                        messages,
+                        settings.llm_base_url,
+                        model,
+                        settings.llm_api_key,
+                        max_retries=retries,
+                    )
             except LLMError:
                 # This model failed (network, API, or rate limit): try the next one
                 continue
