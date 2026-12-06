@@ -10,12 +10,20 @@ DEFAULT_RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
 
 @lru_cache(maxsize=None)
-def get_cross_encoder(model_name: str = DEFAULT_RERANK_MODEL) -> Any:
-    """Return a cached sentence-transformers CrossEncoder; loaded on first call."""
+def _load_cross_encoder(model_name: str) -> Any:
+    """Load a sentence-transformers CrossEncoder once per model name."""
     # Imported here so importing this module stays cheap
     from sentence_transformers import CrossEncoder
 
     return CrossEncoder(model_name)
+
+
+def get_cross_encoder(model_name: str | None = None) -> Any:
+    """Return the cached CrossEncoder; None and the default name share one cache entry."""
+    return _load_cross_encoder(model_name or DEFAULT_RERANK_MODEL)
+
+
+get_cross_encoder.cache_clear = _load_cross_encoder.cache_clear  # type: ignore[attr-defined]
 
 
 def rerank(
