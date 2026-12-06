@@ -12,6 +12,7 @@ import requests
 from newspaper import Article as NewsArticle
 
 from newsrag.config import get_settings
+from newsrag.dedup import dedupe_articles
 from newsrag.models import Article
 
 MIN_TEXT_CHARS = 200  # skip articles shorter than this (paywalls, stubs)
@@ -70,6 +71,7 @@ def ingest(feed_urls: list[str], per_feed: int = 5, workers: int = 8) -> list[Ar
 
     Output order follows feed order, then entry order. A URL seen in several feeds
     is scraped once and attributed to the first feed that listed it.
+    Articles with the same normalised title and text are kept once (first wins).
     """
     with ThreadPoolExecutor(max_workers=workers) as pool:
         # 1. fetch all feeds in parallel (pool.map keeps feed order)
@@ -106,9 +108,14 @@ def ingest(feed_urls: list[str], per_feed: int = 5, workers: int = 8) -> list[Ar
         ))
         kept[i] += 1
 
+    # dedupe by content before printing, so the summary reflects what is returned
+    articles, dropped = dedupe_articles(articles)
+
     # 5. per-feed progress, printed once all results are gathered (no interleaving)
     for i, feed_url in enumerate(feed_urls):
         print(f"[{feed_url}] {len(feed_entries[i])} entries, {kept[i]} articles kept")
+    if dropped > 0:
+        print(f"{dropped} duplicate articles dropped (same title and text)")
 
     return articles
 

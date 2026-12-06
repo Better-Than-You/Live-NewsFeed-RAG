@@ -4,8 +4,9 @@ import json
 from typing import Any
 
 from newsrag.config import get_settings
+from newsrag.dedup import content_hash
 from newsrag.index.chunker import chunk_article
-from newsrag.index.store import get_collection, indexed_urls, upsert_chunks
+from newsrag.index.store import get_collection, indexed_hashes, indexed_urls, upsert_chunks
 from newsrag.models import Article, Chunk
 
 
@@ -24,16 +25,23 @@ def load_articles(path: str) -> list[Article]:
 def index_articles(
     articles: list[Article], collection: Any, size: int, overlap: int
 ) -> tuple[int, int]:
-    """Chunk and upsert articles whose URL is not already indexed; return (articles, chunks)."""
+    """Chunk and upsert articles not already indexed (by URL or by content hash); return (articles, chunks)."""
     existing = indexed_urls(collection)  # read once, before the loop
+    existing_hashes = indexed_hashes(collection)
     seen: set[str] = set()  # dedupe URLs within this batch
+    seen_hashes: set[str] = set()  # dedupe content within this batch
     new_chunks: list[Chunk] = []
     articles_indexed = 0
 
     for article in articles:
-        if article.url in existing or article.url in seen:
+        h = content_hash(article.title, article.text)
+        if (
+            article.url in existing or article.url in seen
+            or h in existing_hashes or h in seen_hashes
+        ):
             continue
         seen.add(article.url)
+        seen_hashes.add(h)
         chunks = chunk_article(article, size, overlap)
         if not chunks:
             continue  # empty text produces no chunks; not counted as indexed

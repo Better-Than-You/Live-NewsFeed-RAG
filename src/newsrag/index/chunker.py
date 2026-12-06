@@ -4,6 +4,7 @@ import hashlib
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
+from newsrag.dedup import content_hash
 from newsrag.models import Article, Chunk
 
 
@@ -19,6 +20,7 @@ def chunk_article(article: Article, size: int = 1000, overlap: int = 200) -> lis
         return []
     splitter = RecursiveCharacterTextSplitter(chunk_size=size, chunk_overlap=overlap)
     pieces = splitter.split_text(article.text)
+    h = content_hash(article.title, article.text)
     return [
         Chunk(
             id=chunk_id(article.url, i),
@@ -28,6 +30,7 @@ def chunk_article(article: Article, size: int = 1000, overlap: int = 200) -> lis
             published=article.published,
             source=article.source,
             chunk_index=i,
+            content_hash=h,
         )
         for i, piece in enumerate(pieces)
     ]

@@ -1,4 +1,4 @@
-"""Chroma vector store: open a collection, upsert chunks, list indexed URLs."""
+"""Chroma vector store: open a collection, upsert chunks, list indexed URLs and content hashes."""
 
 from typing import Any
 
@@ -50,6 +50,7 @@ def upsert_chunks(collection: Any, chunks: list[Chunk], batch_size: int = 64) ->
                     "published": c.published,
                     "published_ts": parse_published_ts(c.published),
                     "chunk_index": c.chunk_index,
+                    "content_hash": c.content_hash,
                 }
                 for c in batch
             ],
@@ -62,3 +63,10 @@ def indexed_urls(collection: Any) -> set[str]:
     data = collection.get(include=["metadatas"])
     metadatas = data.get("metadatas") or []
     return {m["url"] for m in metadatas if m and "url" in m}
+
+
+def indexed_hashes(collection: Any) -> set[str]:
+    """Return the distinct article content hashes currently stored in the collection."""
+    data = collection.get(include=["metadatas"])
+    metadatas = data.get("metadatas") or []
+    return {m["content_hash"] for m in metadatas if m and "content_hash" in m}

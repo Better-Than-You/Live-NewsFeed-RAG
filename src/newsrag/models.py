@@ -23,6 +23,7 @@ class Chunk:
     published: str
     source: str
     chunk_index: int
+    content_hash: str = ""  # hash of the parent article's normalised title + text (dedup)
 
 
 @dataclass(frozen=True)
