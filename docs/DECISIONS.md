@@ -224,6 +224,18 @@ These are listed as open items in `docs/ROADMAP.md`.
 
 ---
 
-## 17. Where it can be hosted (open question)
+## 17. Where to host the demo
 
-GitHub Pages cannot run Python. Vercel's size limit is too small for torch. Render's free tier has too little memory. A Hugging Face Docker Space (free CPU, 16 GB) fits best. None of this has been tested yet.
+**Problem:** A link people can click is worth more than a screenshot, but this app is heavy (torch, two models, a vector index).
+
+**Looked at:**
+- *GitHub Pages:* static files only, cannot run Python.
+- *Vercel:* serverless size limit (about 250 MB) is too small for torch.
+- *Render free tier:* 512 MB RAM is too little.
+- *Hugging Face Docker Space:* the plan at first, and the repo was prepared for it. Creating it failed: Docker Spaces on free hardware need a PRO subscription, which was a wrong assumption on our side.
+
+**Chose:** Streamlit Community Cloud. It is free, deploys straight from the public GitHub repo, and the app can call the `ask()` function directly, so no API server is needed. The demo builds its index from the frozen corpus on first start.
+
+**Rejected:** Paying for PRO just for a demo link.
+
+**Not verified:** The Streamlit app passes a local test with the real models, but it has not been deployed. Its memory use against the free tier's limit is unknown, and so is whether the CPU-only torch line in `deploy/streamlit/requirements.txt` resolves as intended there.
