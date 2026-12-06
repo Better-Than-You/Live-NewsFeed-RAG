@@ -61,7 +61,7 @@ Chunk size 1000, ids as in `eval/results/cs1000.json`:
 
 - **Vector only** misses rank 1 on 11 of 94 questions. Two of them fall outside the top 5, both at rank 6: "How was a trapped wild dog puppy saved in central Australia?" (the article says "dingo pup", and the corpus has many Australian wildlife stories) and the keyword query "Fisayo Soyombo" (a name the embedding model does not represent well).
 - **Hybrid** recovers both into the top 5 (Hit@5 = 1.000) but still misses rank 1 on 10 questions.
-- **Hybrid + rerank** misses rank 1 on 4 questions (ids 9, 11, 78, 90). In all four the relevant article is at rank 2. Question 90 ("GPTZero LinkedIn") and 78 (Super El Nino) are ones where a closely related article from another outlet or section ranks first.
+- **Hybrid + rerank** misses rank 1 on 4 questions (ids 9, 11, 78, 90). In all four the relevant article is at rank 2. I have not yet inspected which articles outrank the relevant one for these four.
 
 ## Limits of this evaluation (read before quoting the numbers)
 
