@@ -1,0 +1,103 @@
+"""Chat-completion client for an OpenAI-compatible endpoint, plus an offline extractive fallback."""
+
+import re
+
+import requests
+
+from newsrag.generate.prompt import number_sources
+from newsrag.models import RetrievedChunk
+
+NO_ANSWER = "I could not find that in the retrieved news."
+MAX_SENTENCES = 3
+
+_SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
+_TOKEN = re.compile(r"[a-z0-9]+")
+_STOPWORDS = frozenset(
+    {
+        "about", "after", "again", "also", "been", "before", "between", "could",
+        "does", "from", "have", "into", "more", "most", "over", "said", "some",
+        "such", "than", "that", "their", "them", "then", "there", "these", "they",
+        "this", "those", "through", "under", "very", "were", "what", "when",
+        "where", "which", "while", "will", "with", "would", "your",
+    }
+)
+
+
+class LLMError(Exception):
+    """Raised when the LLM call fails or returns no usable content."""
+
+
+def complete(
+    messages: list[dict],
+    base_url: str,
+    model: str,
+    api_key: str,
+    timeout: int = 60,
+) -> str:
+    """Call a chat-completions endpoint and return the stripped reply text."""
+    url = f"{base_url.rstrip('/')}/chat/completions"
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "model": model,
+        "messages": messages,
+        "temperature": 0.2,
+        "max_tokens": 600,
+    }
+    try:
+        resp = requests.post(url, headers=headers, json=payload, timeout=timeout)
+    except requests.RequestException as exc:
+        # Report only the exception type; the message may echo request details
+        raise LLMError(f"LLM request failed ({type(exc).__name__})") from None
+
+    if not 200 <= resp.status_code < 300:
+        raise LLMError(f"LLM request returned HTTP {resp.status_code}")
+
+    try:
+        data = resp.json()
+        content = data["choices"][0]["message"]["content"]
+    except (ValueError, KeyError, IndexError, TypeError):
+        raise LLMError("LLM response was not valid chat-completion JSON") from None
+
+    text = (content or "").strip() if isinstance(content, str) else ""
+    if not text:
+        raise LLMError("LLM response had empty content")
+    return text
+
+
+def _tokens(text: str) -> set[str]:
+    """Return lowercase word tokens of length >= 4, minus stopwords."""
+    return {t for t in _TOKEN.findall(text.lower()) if len(t) >= 4 and t not in _STOPWORDS}
+
+
+def extractive_answer(question: str, chunks: list[RetrievedChunk]) -> str:
+    """Pick the best-matching sentences from the chunks, without any model."""
+    question_tokens = _tokens(question)
+    if not question_tokens:
+        return NO_ANSWER
+
+    number_by_url = {s.url: s.index for s in number_sources(chunks)}
+    # (score, original position, sentence, article number); position keeps rank order on ties
+    scored: list[tuple[int, int, str, int]] = []
+    position = 0
+    seen: set[str] = set()  # chunk overlap repeats sentences; keep each once
+    for chunk in chunks:
+        for sentence in _SENTENCE_SPLIT.split(chunk.text.strip()):
+            sentence = sentence.strip()
+            if not sentence or sentence in seen:
+                continue
+            seen.add(sentence)
+            overlap = len(_tokens(sentence) & question_tokens)
+            if overlap > 0:
+                scored.append((overlap, position, sentence, number_by_url[chunk.url]))
+            position += 1
+
+    if not scored:
+        return NO_ANSWER
+
+    # Highest score first; sorted() is stable on the position key for ties
+    scored.sort(key=lambda item: (-item[0], item[1]))
+    lines = [f"- {sentence} [{n}]" for _, _, sentence, n in scored[:MAX_SENTENCES]]
+    return "\n".join(lines)
