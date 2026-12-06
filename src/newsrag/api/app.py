@@ -1,5 +1,7 @@
 """FastAPI app exposing the RAG pipeline: GET /health, POST /ask, and a root page."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -10,7 +12,10 @@ from pydantic import BaseModel, Field
 
 from newsrag.ask import ask
 from newsrag.config import get_settings
+from newsrag.config import Settings
 from newsrag.index.store import get_collection
+from newsrag.retrieve.rerank import get_cross_encoder
+from newsrag.retrieve.search import get_bm25_index
 
 # Optional chat page; served at GET / when present
 STATIC_INDEX = Path(__file__).resolve().parent / "static" / "index.html"
@@ -55,7 +60,26 @@ def collection_dep() -> Any:
     return get_collection_cached()
 
 
-app = FastAPI(title="Live News RAG")
+def warm_up(collection: Any, settings: Settings) -> None:
+    """Build the BM25 index and load the reranker now, so the first query is not slow."""
+    if collection.count() == 0 or settings.retriever == "vector":
+        return
+    get_bm25_index(collection)
+    if settings.retriever == "hybrid_rerank":
+        get_cross_encoder()
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    """Warm the retrieval caches at startup; a failure only costs speed, never startup."""
+    try:
+        warm_up(get_collection_cached(), get_settings())
+    except Exception as exc:  # noqa: BLE001
+        print(f"warm-up skipped: {exc}")
+    yield
+
+
+app = FastAPI(title="Live News RAG", lifespan=lifespan)
 
 
 @app.get("/health")
