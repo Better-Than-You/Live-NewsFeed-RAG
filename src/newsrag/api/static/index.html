@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Live News RAG</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --panel: #ffffff;
+    --fg: #1c2230;
+    --muted: #6b7280;
+    --border: #e1e4ea;
+    --accent: #1d4ed8;
+    --user-bg: #1d4ed8;
+    --user-fg: #ffffff;
+    --bot-bg: #ffffff;
+    --err-bg: #fdecec;
+    --err-fg: #9b1c1c;
+    --ok: #15803d;
+    --down: #b91c1c;
+    --focus: #f59e0b;
+    --flash: rgba(245, 158, 11, 0.28);
+    --chip-bg: #eef2ff;
+    --chip-fg: #1e3a8a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --fg: #e6e8ec;
+      --muted: #9aa3b2;
+      --border: #2a2f3a;
+      --accent: #7ab4ff;
+      --user-bg: #2563eb;
+      --user-fg: #ffffff;
+      --bot-bg: #1c2029;
+      --err-bg: #3a1717;
+      --err-fg: #fca5a5;
+      --ok: #4ade80;
+      --down: #f87171;
+      --focus: #fbbf24;
+      --flash: rgba(251, 191, 36, 0.22);
+      --chip-bg: #1e2740;
+      --chip-fg: #bfd4ff;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* Header */
+  .site-header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .site-header h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  .status {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .status::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: var(--muted);
+    vertical-align: middle;
+  }
+  .status.ok::before { background: var(--ok); }
+  .status.down { color: var(--down); }
+  .status.down::before { background: var(--down); }
+
+  /* Chat area */
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding-top: 16px;
+    padding-bottom: 16px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  #chat {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 32px 8px 16px;
+  }
+  .empty h2 {
+    margin: 0 0 6px;
+    font-size: 1.3rem;
+    font-weight: 650;
+  }
+  .empty p {
+    margin: 0 0 18px;
+    color: var(--muted);
+  }
+  .chips {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .chip {
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--chip-fg);
+    background: var(--chip-bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 14px;
+    cursor: pointer;
+    max-width: 100%;
+    text-align: left;
+  }
+  .chip:hover { border-color: var(--accent); }
+  .chip:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .msg {
+    max-width: 88%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    overflow-wrap: anywhere;
+  }
+  .msg.user {
+    align-self: flex-end;
+    background: var(--user-bg);
+    color: var(--user-fg);
+    border-bottom-right-radius: 4px;
+    white-space: pre-wrap;
+  }
+  .msg.assistant {
+    align-self: flex-start;
+    width: 88%;
+    background: var(--bot-bg);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+  }
+  .msg.error {
+    align-self: flex-start;
+    background: var(--err-bg);
+    color: var(--err-fg);
+    border-bottom-left-radius: 4px;
+  }
+  .msg.pending {
+    align-self: flex-start;
+    color: var(--muted);
+    font-style: italic;
+    border: 1px dashed var(--border);
+    background: transparent;
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .msg.pending { animation: none; }
+  }
+
+  .answer p { margin: 0 0 0.6em; }
+  .answer p:last-child, .answer ul:last-child { margin-bottom: 0; }
+  .answer ul { margin: 0 0 0.6em; padding-left: 1.25em; }
+
+  .cite {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+    padding: 0 2px;
+    border-radius: 4px;
+  }
+  .cite:hover { text-decoration: underline; }
+  sup { font-size: 0.72em; line-height: 0; }
+
+  .badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 8px;
+    margin-bottom: 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .badge.llm { border-color: var(--accent); color: var(--accent); }
+  .badge.extractive { border-color: var(--ok); color: var(--ok); }
+
+  .sources {
+    margin: 10px 0 0;
+    padding: 8px 0 0 1.5em;
+    border-top: 1px solid var(--border);
+    font-size: 0.92rem;
+  }
+  .sources li {
+    margin-bottom: 8px;
+    scroll-margin-top: 96px;
+    border-radius: 6px;
+    transition: background-color 0.4s ease;
+  }
+  .sources li.flash { background: var(--flash); }
+  .sources a {
+    color: var(--accent);
+    font-weight: 550;
+    overflow-wrap: anywhere;
+  }
+  .src-meta {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+
+  /* Composer */
+  .site-footer {
+    position: sticky;
+    bottom: 0;
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+  }
+  .composer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .days-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  select, textarea, button {
+    font: inherit;
+  }
+  select {
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 8px;
+  }
+  textarea {
+    flex: 1 1 200px;
+    min-width: 0;
+    resize: none;
+    max-height: 160px;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    line-height: 1.4;
+  }
+  textarea::placeholder { color: var(--muted); }
+  button#send {
+    color: #ffffff;
+    background: var(--accent);
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button#send:hover:not(:disabled) { filter: brightness(1.08); }
+  button#send:disabled,
+  textarea:disabled,
+  select:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 520px) {
+    .msg, .msg.assistant { max-width: 96%; width: auto; }
+    .msg.assistant { width: 96%; }
+    .composer { gap: 6px; }
+    .days-field { width: 100%; }
+    .days-field select { flex: 1; }
+    textarea { flex-basis: 100%; order: 3; }
+    button#send { order: 4; flex: 1; }
+    .days-field { order: 1; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <h1>Live News RAG</h1>
+    <span id="status" class="status" role="status">Checking status...</span>
+  </div>
+</header>
+
+<main id="main">
+  <section id="chat" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversation">
+    <div id="empty" class="empty">
+      <h2>Ask about the latest news</h2>
+      <p>Answers are built from indexed articles and cite their sources.</p>
+      <div id="chips" class="chips"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <form id="composer" class="wrap composer" autocomplete="off">
+    <div class="days-field">
+      <label for="days">Last</label>
+      <select id="days" name="days">
+        <option value="">Any time</option>
+        <option value="1">1 day</option>
+        <option value="3">3 days</option>
+        <option value="7">7 days</option>
+        <option value="30">30 days</option>
+      </select>
+    </div>
+    <label for="question" class="sr-only">Your question</label>
+    <textarea id="question" name="question" rows="1" maxlength="500" placeholder="Ask about the news..."></textarea>
+    <button id="send" type="submit">Send</button>
+  </form>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var EXAMPLES = [
+    'What is the latest on the Iran tanker incident?',
+    'Why did Nvidia miss its filing deadline?',
+    'What happened to the Fort Hood shooter?'
+  ];
+
+  var log = document.getElementById('chat');
+  var empty = document.getElementById('empty');
+  var chipsBox = document.getElementById('chips');
+  var statusEl = document.getElementById('status');
+  var form = document.getElementById('composer');
+  var input = document.getElementById('question');
+  var sendBtn = document.getElementById('send');
+  var daysSel = document.getElementById('days');
+
+  var busy = false;
+  var msgSeq = 0;
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function el(tag, text, className) {
+    var node = document.createElement(tag);
+    if (text !== undefined && text !== null) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  /** Return the URL if it is an absolute http(s) URL, otherwise null. */
+  function safeHttpUrl(raw) {
+    if (typeof raw !== 'string' || !raw) return null;
+    try {
+      var u = new URL(raw);
+      return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function scrollToEnd() {
+    var last = log.lastElementChild;
+    if (last && typeof last.scrollIntoView === 'function') {
+      last.scrollIntoView({ block: 'end', behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+  }
+
+  function appendToLog(node) {
+    log.appendChild(node);
+    scrollToEnd();
+    return node;
+  }
+
+  function setBusy(state) {
+    busy = state;
+    input.disabled = state;
+    sendBtn.disabled = state;
+    daysSel.disabled = state;
+    chipsBox.querySelectorAll('button').forEach(function (b) { b.disabled = state; });
+    log.setAttribute('aria-busy', state ? 'true' : 'false');
+  }
+
+  function hideEmpty() {
+    empty.hidden = true;
+  }
+
+  function appendUser(text) {
+    appendToLog(el('div', text, 'msg user'));
+  }
+
+  function appendError(text) {
+    var node = el('div', text, 'msg error');
+    node.setAttribute('role', 'alert');
+    appendToLog(node);
+  }
+
+  function srcId(mid, n) {
+    return mid + '-src-' + n;
+  }
+
+  /** Append text to parent, turning [n] markers into superscript links to source n. */
+  function appendWithCitations(parent, text, mid, validIdx) {
+    var re = /\[(\d+)\]/g;
+    var last = 0;
+    var m;
+    while ((m = re.exec(text)) !== null) {
+      if (m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
+      var n = Number(m[1]);
+      if (validIdx[n]) {
+        var sup = el('sup');
+        var a = el('a', '[' + n + ']', 'cite');
+        var targetId = srcId(mid, n);
+        a.href = '#' + targetId;
+        a.title = 'Jump to source ' + n;
+        a.setAttribute('aria-label', 'Source ' + n);
+        a.addEventListener('click', function (id) {
+          return function (e) {
+            e.preventDefault();
+            var target = document.getElementById(id);
+            if (!target) return;
+            target.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+            target.classList.add('flash');
+            target.focus({ preventScroll: true });
+            setTimeout(function () { target.classList.remove('flash'); }, 1600);
+          };
+        }(targetId));
+        sup.appendChild(a);
+        parent.appendChild(sup);
+      } else {
+        parent.appendChild(document.createTextNode(m[0]));
+      }
+      last = re.lastIndex;
+    }
+    if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+  }
+
+  /** Render answer text: keeps line breaks, turns "- " lines into a list, links citations. */
+  function renderAnswer(container, text, mid, validIdx) {
+    var lines = String(text || '').split(/\r?\n/);
+    var ul = null;
+    var p = null;
+    lines.forEach(function (raw) {
+      var bullet = /^\s*[-*]\s+(.*)$/.exec(raw);
+      if (bullet) {
+        if (!ul) {
+          ul = el('ul');
+          container.appendChild(ul);
+        }
+        p = null;
+        var li = el('li');
+        appendWithCitations(li, bullet[1], mid, validIdx);
+        ul.appendChild(li);
+        return;
+      }
+      ul = null;
+      if (raw.trim() === '') {
+        p = null;
+        return;
+      }
+      if (!p) {
+        p = el('p');
+        container.appendChild(p);
+      } else {
+        p.appendChild(el('br'));
+      }
+      appendWithCitations(p, raw, mid, validIdx);
+    });
+    if (!container.firstChild) {
+      container.appendChild(el('p', 'No answer was returned.'));
+    }
+  }
+
+  function appendAssistant(data) {
+    msgSeq += 1;
+    var mid = 'm' + msgSeq;
+    var sources = Array.isArray(data.sources) ? data.sources : [];
+
+    var validIdx = {};
+    sources.forEach(function (s) {
+      if (s && typeof s.index === 'number') validIdx[s.index] = true;
+    });
+
+    var bubble = el('div', null, 'msg assistant');
+    bubble.setAttribute('aria-label', 'Assistant answer');
+
+    var mode = data.mode === 'llm' || data.mode === 'extractive' ? data.mode : null;
+    if (mode || data.mode) {
+      var badge = el('span', String(data.mode), 'badge' + (mode ? ' ' + mode : ''));
+      bubble.appendChild(badge);
+    }
+
+    var answer = el('div', null, 'answer');
+    renderAnswer(answer, data.answer, mid, validIdx);
+    bubble.appendChild(answer);
+
+    if (sources.length) {
+      var list = el('ol', null, 'sources');
+      list.setAttribute('aria-label', 'Sources');
+      sources.forEach(function (s, i) {
+        var li = el('li');
+        var idx = typeof s.index === 'number' ? s.index : i + 1;
+        li.id = srcId(mid, idx);
+        li.tabIndex = -1;
+        li.value = idx;
+
+        var href = safeHttpUrl(s.url);
+        var title = s.title || s.url || 'Untitled';
+        var titleNode;
+        if (href) {
+          titleNode = el('a', title);
+          titleNode.href = href;
+          titleNode.target = '_blank';
+          titleNode.rel = 'noopener';
+        } else {
+          titleNode = el('span', title);
+        }
+        li.appendChild(titleNode);
+
+        var meta = [s.source, s.published].filter(Boolean).join(' - ');
+        if (meta) li.appendChild(el('div', meta, 'src-meta'));
+        list.appendChild(li);
+      });
+      bubble.appendChild(list);
+    }
+
+    appendToLog(bubble);
+  }
+
+  function appendPending(text) {
+    var node = el('div', text, 'msg pending');
+    node.setAttribute('role', 'status');
+    return appendToLog(node);
+  }
+
+  async function askApi(question, days) {
+    var body = { question: question };
+    if (days) body.days = days;
+
+    var res;
+    try {
+      res = await fetch('/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(body)
+      });
+    } catch (err) {
+      throw new Error('Could not reach the server. Check your connection and try again.');
+    }
+
+    if (!res.ok) {
+      var detail = '';
+      try {
+        var errBody = await res.json();
+        if (errBody && typeof errBody.detail === 'string') detail = errBody.detail;
+      } catch (err) {
+        detail = '';
+      }
+      throw new Error('Request failed with status ' + res.status + (detail ? ': ' + detail : '') + '.');
+    }
+
+    try {
+      return await res.json();
+    } catch (err) {
+      throw new Error('Request failed: the server returned an unreadable response.');
+    }
+  }
+
+  async function send(rawText) {
+    var question = String(rawText || '').trim();
+    if (!question || busy) return;
+
+    hideEmpty();
+    appendUser(question);
+    input.value = '';
+    setBusy(true);
+    var pending = appendPending('Searching the news...');
+
+    var days = daysSel.value ? Number(daysSel.value) : null;
+    try {
+      var data = await askApi(question, days);
+      pending.remove();
+      appendAssistant(data);
+    } catch (err) {
+      pending.remove();
+      appendError(err && err.message ? err.message : 'Something went wrong.');
+    } finally {
+      setBusy(false);
+      input.focus();
+    }
+  }
+
+  function buildChips() {
+    EXAMPLES.forEach(function (text) {
+      var b = el('button', text, 'chip');
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        send(text);
+      });
+      chipsBox.appendChild(b);
+    });
+  }
+
+  async function loadHealth() {
+    try {
+      var res = await fetch('/health', { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var data = await res.json();
+      var n = Number(data.chunks);
+      statusEl.textContent = Number.isFinite(n) ? n + ' chunks indexed' : 'online';
+      statusEl.classList.add('ok');
+    } catch (err) {
+      statusEl.textContent = 'offline';
+      statusEl.classList.add('down');
+    }
+  }
+
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      send(input.value);
+    }
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    send(input.value);
+  });
+
+  buildChips();
+  loadHealth();
+  input.focus();
+})();
+</script>
+</body>
+</html>
