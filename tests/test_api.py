@@ -6,6 +6,7 @@ sentence-transformer or cross-encoder model is ever loaded.
 """
 
 import importlib
+import time as _real_time
 from dataclasses import replace
 from pathlib import Path
 
@@ -147,7 +148,16 @@ def test_ask_on_empty_collection_returns_none_mode(client) -> None:
     resp = client.post("/ask", json={"question": "anything at all"})
     assert resp.status_code == 200
     body = resp.json()
-    assert body == {"answer": NOT_FOUND_TEXT, "mode": "none", "sources": []}
+    assert body == {
+        "answer": NOT_FOUND_TEXT,
+        "mode": "none",
+        "sources": [],
+        "model": "",
+        "retrieval_ms": body["retrieval_ms"],
+        "generation_ms": body["generation_ms"],
+    }
+    assert body["retrieval_ms"] >= 0.0
+    assert body["generation_ms"] >= 0.0
 
 
 def test_ask_empty_question_is_422(client, collection) -> None:
@@ -305,10 +315,24 @@ def test_root_falls_back_to_json_pointer_without_chat_page(client, monkeypatch) 
 
 
 class _FrozenTime:
-    """Stand-in for the time module with a fixed time() return value."""
+    """Stand-in for the time module: time() is pinned, perf_counter() stays real (used for timings)."""
 
     def __init__(self, now: int) -> None:
         self._now = now
 
     def time(self) -> float:
         return float(self._now)
+
+    def perf_counter(self) -> float:
+        return _real_time.perf_counter()
+
+
+def test_ask_response_includes_model_and_latency(client, collection) -> None:
+    populate(collection)
+    resp = client.post("/ask", json={"question": "election results", "k": 2})
+    body = resp.json()
+    assert body["model"] == ""  # extractive answer: no model
+    assert isinstance(body["retrieval_ms"], float)
+    assert isinstance(body["generation_ms"], float)
+    assert body["retrieval_ms"] >= 0.0
+    assert body["generation_ms"] >= 0.0

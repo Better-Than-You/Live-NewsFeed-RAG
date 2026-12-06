@@ -1,5 +1,6 @@
 """Tests for newsrag.ask: ask() filters and wiring, and format_answer() rendering."""
 
+import time as _real_time
 from dataclasses import replace
 
 import newsrag.ask as ask_module
@@ -79,13 +80,16 @@ def populate(collection) -> None:
 
 
 class FakeTime:
-    """Stand-in for the time module with a fixed time() return value."""
+    """Stand-in for the time module: time() is pinned, perf_counter() stays real (used for timings)."""
 
     def __init__(self, now: int) -> None:
         self._now = now
 
     def time(self) -> float:
         return float(self._now)
+
+    def perf_counter(self) -> float:
+        return _real_time.perf_counter()
 
 
 def freeze_now(monkeypatch) -> int:
@@ -299,7 +303,7 @@ def test_format_answer_contains_body_sources_and_mode() -> None:
     out = format_answer(make_answer(mode="llm"))
     assert "Results were announced [1]." in out
     assert "Sources:" in out
-    assert "(mode: llm)" in out
+    assert "(mode: llm, retrieval 0 ms, generation 0 ms)" in out
 
 
 def test_format_answer_source_lines_use_expected_layout() -> None:
@@ -311,7 +315,7 @@ def test_format_answer_source_lines_use_expected_layout() -> None:
 def test_format_answer_body_comes_first_and_mode_last() -> None:
     lines = format_answer(make_answer()).splitlines()
     assert lines[0] == "Results were announced [1]."
-    assert lines[-1] == "(mode: extractive)"
+    assert lines[-1] == "(mode: extractive, retrieval 0 ms, generation 0 ms)"
 
 
 def test_format_answer_without_sources_has_no_sources_header() -> None:
@@ -321,11 +325,57 @@ def test_format_answer_without_sources_has_no_sources_header() -> None:
     assert "[1]" not in out
     assert out.splitlines() == [
         "I could not find anything relevant in the indexed news.",
-        "(mode: none)",
+        "(mode: none, retrieval 0 ms, generation 0 ms)",
     ]
 
 
 def test_format_answer_empty_text_still_renders_mode() -> None:
     out = format_answer(Answer(text="", sources=[], mode="none"))
-    assert out.endswith("(mode: none)")
+    assert out.endswith("(mode: none, retrieval 0 ms, generation 0 ms)")
     assert "Sources:" not in out
+
+
+# --- latency fields ------------------------------------------------------------
+
+
+def test_ask_returns_non_negative_retrieval_and_generation_ms(collection, monkeypatch) -> None:
+    populate(collection)
+    seen: dict = {}
+
+    def fake_search(coll, question, k, source, since_ts, strategy):
+        seen["strategy"] = strategy
+        return []
+
+    def fake_answer(question, chunks, settings):
+        return Answer(text="none", sources=[], mode="none")
+
+    monkeypatch.setattr(ask_module, "search", fake_search)
+    monkeypatch.setattr(ask_module, "answer", fake_answer)
+    ans = ask("election", settings=no_key_settings(), collection=collection)
+    assert seen["strategy"] == "vector"
+    assert isinstance(ans.retrieval_ms, float)
+    assert isinstance(ans.generation_ms, float)
+    assert ans.retrieval_ms >= 0.0
+    assert ans.generation_ms >= 0.0
+
+
+def test_ask_keeps_model_from_answer(collection, monkeypatch) -> None:
+    populate(collection)
+    monkeypatch.setattr(
+        ask_module,
+        "answer",
+        lambda q, chunks, settings: Answer(text="x [1]", sources=[], mode="llm", model="m/x:free"),
+    )
+    ans = ask("election", settings=no_key_settings(), collection=collection)
+    assert ans.model == "m/x:free"
+
+
+def test_format_answer_shows_model_only_when_set() -> None:
+    with_model = Answer(text="Body.", sources=[], mode="llm", model="m/x:free", retrieval_ms=12.4, generation_ms=980.6)
+    assert format_answer(with_model).splitlines()[-1] == (
+        "(mode: llm, model: m/x:free, retrieval 12 ms, generation 981 ms)"
+    )
+    without_model = Answer(text="Body.", sources=[], mode="extractive", retrieval_ms=3.0, generation_ms=1.0)
+    assert format_answer(without_model).splitlines()[-1] == (
+        "(mode: extractive, retrieval 3 ms, generation 1 ms)"
+    )

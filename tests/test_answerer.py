@@ -343,3 +343,29 @@ def test_default_call_passes_settings_max_retries(monkeypatch) -> None:
     result = answer("alpha", chunks, settings)
     assert result.mode == "llm"
     assert seen == {"max_retries": 4}
+
+
+# --- model attribution -------------------------------------------------------------
+
+
+def test_llm_answer_reports_primary_model() -> None:
+    llm = ModelLLM()
+    chunks = [_chunk("https://x.example/a", "Alpha text.")]
+    result = answer("alpha", chunks, _fallback_settings((FALLBACK,)), llm_fn=llm)
+    assert result.mode == "llm"
+    assert result.model == PRIMARY
+
+
+def test_llm_answer_reports_fallback_model_that_answered() -> None:
+    llm = ModelLLM(failing={PRIMARY})
+    chunks = [_chunk("https://x.example/a", "Alpha text.")]
+    result = answer("alpha", chunks, _fallback_settings((FALLBACK,)), llm_fn=llm)
+    assert result.mode == "llm"
+    assert result.model == FALLBACK
+
+
+def test_extractive_answer_has_empty_model() -> None:
+    chunks = [_chunk("https://x.example/a", "Alpha text.")]
+    result = answer("alpha", chunks, no_key_settings())
+    assert result.mode == "extractive"
+    assert result.model == ""
