@@ -1,7 +1,7 @@
 # AGENTS.md — rules for any AI agent working in this repo
 
 ## Goal
-Resume project: a **live news RAG system**. Show how RAG works and how to plug it into other systems.
+A **live news RAG system**: a question-answering app over RSS news with cited sources. It shows how RAG works and how to plug it into other systems.
 Everything we build must serve that goal. See `docs/PROJECT.md`.
 
 ## Read first (in order)

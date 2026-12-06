@@ -60,7 +60,7 @@ data/feeds.txt         RSS feed list
 | Date | Decision | Why |
 |---|---|---|
 | 2026-12-06 | ChromaDB + all-MiniLM-L6-v2 | local, free, already prototyped |
-| 2026-12-06 | Chatbot only, `/ask` is the boundary between pipeline and UI | scope for a resume project |
+| 2026-12-06 | Chatbot only, `/ask` is the boundary between pipeline and UI | keeps the scope small and focused |
 | 2026-12-06 | LLM via any OpenAI-compatible endpoint (default OpenRouter free model), key from env `LLM_API_KEY` | demo needs no paid key; provider swappable |
 | 2026-12-06 | Extractive fallback when no LLM key | demo and tests run anywhere |
 | 2026-12-06 | Eval corpus is a frozen snapshot, questions hand-written | reproducible metrics |
