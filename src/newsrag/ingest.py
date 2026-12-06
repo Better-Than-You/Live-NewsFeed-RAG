@@ -1,7 +1,9 @@
-"""Demo RSS ingestion: read feed list, fetch entries, scrape articles, save JSONL."""
+"""RSS ingestion: read feed list, fetch entries, scrape articles in parallel, save JSONL."""
 
+import argparse
 import json
 import os
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 from urllib.parse import urlparse
 
@@ -9,10 +11,11 @@ import feedparser
 import requests
 from newspaper import Article as NewsArticle
 
+from newsrag.config import get_settings
 from newsrag.models import Article
 
-MAX_FEEDS = 5  # demo: only use the first N feeds from the list
 MIN_TEXT_CHARS = 200  # skip articles shorter than this (paywalls, stubs)
+SCRAPE_TIMEOUT_S = 15  # per-request timeout for article downloads
 
 
 def load_feed_urls(path: str = "data/feeds.txt") -> list[str]:
@@ -53,7 +56,7 @@ def scrape_article(url: str) -> str:
     """Download a web page and return the main article text, or "" on failure."""
     try:
         # newspaper strips menus, ads, and boilerplate and keeps the article body
-        article = NewsArticle(url)
+        article = NewsArticle(url, request_timeout=SCRAPE_TIMEOUT_S)
         article.download()
         article.parse()
         return article.text
@@ -62,38 +65,50 @@ def scrape_article(url: str) -> str:
         return ""
 
 
-def ingest(feed_urls: list[str], per_feed: int = 5) -> list[Article]:
-    """Fetch entries from each feed, scrape their text, and return the articles kept."""
+def ingest(feed_urls: list[str], per_feed: int = 5, workers: int = 8) -> list[Article]:
+    """Fetch entries from all feeds and scrape their text in parallel; return the articles kept.
+
+    Output order follows feed order, then entry order. A URL seen in several feeds
+    is scraped once and attributed to the first feed that listed it.
+    """
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        # 1. fetch all feeds in parallel (pool.map keeps feed order)
+        feed_entries = list(pool.map(lambda u: fetch_entries(u, limit=per_feed), feed_urls))
+
+        # 2. dedupe URLs across feeds before scraping; first occurrence wins
+        candidates: list[tuple[int, dict]] = []  # (feed index, entry)
+        seen_urls: set[str] = set()
+        for i, entries in enumerate(feed_entries):
+            for entry in entries:
+                url = entry["url"]
+                if not url or url in seen_urls:
+                    continue
+                seen_urls.add(url)
+                candidates.append((i, entry))
+
+        # 3. scrape all unique URLs in parallel (results keep candidate order)
+        texts = list(pool.map(scrape_article, [entry["url"] for _, entry in candidates]))
+
+    # 4. keep long-enough texts and build records, in deterministic order
     articles: list[Article] = []
-    seen_urls: set[str] = set()  # dedupe across all feeds in this run
+    kept = [0] * len(feed_urls)
+    for (i, entry), text in zip(candidates, texts):
+        # too short means a stub, a paywall, or a failed scrape
+        if len(text) < MIN_TEXT_CHARS:
+            continue
+        # source = the feed's domain, e.g. "www.cbc.ca"
+        articles.append(Article(
+            url=entry["url"],
+            title=entry["title"],
+            published=entry["published"],
+            source=urlparse(feed_urls[i]).netloc,
+            text=text,
+        ))
+        kept[i] += 1
 
-    for feed_url in feed_urls:
-        entries = fetch_entries(feed_url, limit=per_feed)
-        kept = 0
-        for entry in entries:
-            url = entry["url"]
-            # skip URLs we already processed in this run
-            if not url or url in seen_urls:
-                continue
-            seen_urls.add(url)
-
-            text = scrape_article(url)
-            # too short means a stub, a paywall, or a failed scrape
-            if len(text) < MIN_TEXT_CHARS:
-                continue
-
-            # source = the feed's domain, e.g. "www.cbc.ca"
-            source = urlparse(feed_url).netloc
-            articles.append(Article(
-                url=url,
-                title=entry["title"],
-                published=entry["published"],
-                source=source,
-                text=text,
-            ))
-            kept += 1
-
-        print(f"[{feed_url}] {len(entries)} entries, {kept} articles kept")
+    # 5. per-feed progress, printed once all results are gathered (no interleaving)
+    for i, feed_url in enumerate(feed_urls):
+        print(f"[{feed_url}] {len(feed_entries[i])} entries, {kept[i]} articles kept")
 
     return articles
 
@@ -111,12 +126,25 @@ def save_jsonl(articles: list[Article], path: str = "data/articles.jsonl") -> No
 
 
 def main() -> None:
-    """Run the demo: load feeds, ingest the first MAX_FEEDS, save to JSONL, print a summary."""
-    out_path = "data/articles.jsonl"
-    feed_urls = load_feed_urls()[:MAX_FEEDS]
-    articles = ingest(feed_urls)
-    save_jsonl(articles, out_path)
-    print(f"{len(articles)} articles from {len(feed_urls)} feeds saved to {out_path}")
+    """CLI: load feeds, ingest them, save to JSONL, print a summary."""
+    settings = get_settings()
+    parser = argparse.ArgumentParser(description="Fetch RSS feeds, scrape articles, save JSONL.")
+    parser.add_argument("--max-feeds", type=int, default=0,
+                        help="use only the first N feeds (0 = all feeds)")
+    parser.add_argument("--per-feed", type=int, default=5,
+                        help="max entries to read from each feed")
+    parser.add_argument("--out", default=settings.articles_path,
+                        help="output JSONL path")
+    parser.add_argument("--feeds", default=settings.feeds_path,
+                        help="feed list file, one URL per line")
+    args = parser.parse_args()
+
+    feed_urls = load_feed_urls(args.feeds)
+    if args.max_feeds > 0:
+        feed_urls = feed_urls[:args.max_feeds]
+    articles = ingest(feed_urls, per_feed=args.per_feed)
+    save_jsonl(articles, args.out)
+    print(f"{len(articles)} articles from {len(feed_urls)} feeds saved to {args.out}")
 
 
 if __name__ == "__main__":
