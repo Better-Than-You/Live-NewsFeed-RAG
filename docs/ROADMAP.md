@@ -10,7 +10,7 @@ Status: `[ ]` todo, `[~]` doing, `[x]` done. Orchestrator updates this file. One
 - [x] `config.py`, `Chunk` model, chunker (stable IDs), Chroma store, index pipeline (skips indexed URLs)
 - [x] Tests for config and chunker
 - [x] Remove old prototype, untrack `vector_db/`
-- [ ] Tests for store and index pipeline
+- [x] Tests for store and index pipeline
 
 ## Step 2 — Scale ingest (CURRENT)
 - [~] Ingest CLI args (`--max-feeds`, `--per-feed`, `--out`) + parallel scraping
