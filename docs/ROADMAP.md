@@ -32,9 +32,9 @@ Status: `[ ]` todo, `[~]` doing, `[x]` done. Orchestrator updates this file. Cur
 - [ ] 20–30 Q&A pairs in `eval/dataset.jsonl`
 - [ ] Hit@k, MRR; baseline run recorded in README
 
-## Step 6 — Retrieval upgrade + differentiator
+## Step 6 — Retrieval upgrade
 - [ ] ONE of: hybrid BM25, cross-encoder rerank. Re-run eval, record delta
-- [ ] Differentiator A or B (see PROJECT.md)
+- (Shape decided: chatbot only. No extra differentiator feature.)
 
 ## Step 7 — Ship
 - [ ] Thin UI, Dockerfile, README (diagram, demo GIF, design decisions)

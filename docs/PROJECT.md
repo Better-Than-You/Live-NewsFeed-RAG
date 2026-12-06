@@ -18,9 +18,9 @@ Scheduled job pulls articles from many RSS feeds, scrapes full text, chunks, emb
 ## Scope (out)
 Fine-tuning, agent frameworks, huge corpora, fancy UI, auth.
 
-## Differentiator (pick one after core works — OPEN)
-- A) Compare coverage across sources (uses source metadata)
-- B) RAG exposed as an API / tool others can call (matches "use RAG in other systems")
+## Shape (DECIDED 2026-12-06)
+Chatbot only: user asks a current-affairs question, gets a cited answer. No compare-coverage feature, no separate public API product.
+The `/ask` endpoint still exists internally as the thin boundary between pipeline and chat UI.
 
 ## Definition of done
 - `python -m newsrag.ingest` updates DB without duplicates
