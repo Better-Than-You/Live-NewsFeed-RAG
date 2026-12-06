@@ -12,40 +12,20 @@ from newsrag.evaluation.metrics import evaluate_question, summarize, unique_urls
 from newsrag.index.pipeline import index_articles, load_articles
 from newsrag.index.store import get_collection
 from newsrag.models import RetrievedChunk
-from newsrag.retrieve.hybrid import BM25Index, build_bm25_index, hybrid_retrieve
-from newsrag.retrieve.rerank import rerank
-from newsrag.retrieve.retriever import retrieve
+from newsrag.retrieve.search import STRATEGIES, search
 
 
-def _vector_retriever(collection: Any, query: str, n: int) -> list[RetrievedChunk]:
-    """Retrieve the top n chunks by vector similarity."""
-    return retrieve(collection, query, k=n)
+def _make_retriever(strategy: str) -> Callable[[Any, str, int], list[RetrievedChunk]]:
+    """Wrap newsrag.retrieve.search.search for one strategy as a (collection, query, n) function."""
 
+    def run_strategy(collection: Any, query: str, n: int) -> list[RetrievedChunk]:
+        return search(collection, query, k=n, strategy=strategy)
 
-_BM25_CACHE: dict[int, BM25Index] = {}  # one BM25 index per collection object
-
-
-def _hybrid_retriever(collection: Any, query: str, n: int) -> list[RetrievedChunk]:
-    """Retrieve the top n chunks by fusing BM25 and vector rankings (RRF)."""
-    key = id(collection)
-    if key not in _BM25_CACHE:
-        _BM25_CACHE[key] = build_bm25_index(collection)
-    return hybrid_retrieve(collection, _BM25_CACHE[key], query, k=n)
-
-
-RERANK_CANDIDATES = 50  # how many fused candidates the cross-encoder re-scores
-
-
-def _hybrid_rerank_retriever(collection: Any, query: str, n: int) -> list[RetrievedChunk]:
-    """Hybrid search for candidates, then re-order them with a cross-encoder."""
-    candidates = _hybrid_retriever(collection, query, max(n, RERANK_CANDIDATES))
-    return rerank(query, candidates, top_n=n)
+    return run_strategy
 
 
 RETRIEVERS: dict[str, Callable[[Any, str, int], list[RetrievedChunk]]] = {
-    "vector": _vector_retriever,
-    "hybrid": _hybrid_retriever,
-    "hybrid_rerank": _hybrid_rerank_retriever,
+    strategy: _make_retriever(strategy) for strategy in STRATEGIES
 }
 
 
