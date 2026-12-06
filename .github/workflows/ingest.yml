@@ -1,0 +1,35 @@
+name: Scheduled ingest
+
+# Pulls fresh RSS articles every 6 hours and updates the vector index.
+# The index lives in the Actions cache, so each run starts from the previous one.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    env:
+      NEWSRAG_CHROMA_PATH: vector_db
+      NEWSRAG_ARTICLES_PATH: data/articles.jsonl
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install CPU torch, then the rest
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+      - name: Restore vector index
+        uses: actions/cache@v4
+        with:
+          path: vector_db
+          key: vector-db-${{ github.run_id }}
+          restore-keys: vector-db-
+      - name: Fetch and scrape feeds
+        run: PYTHONPATH=src python -m newsrag.ingest --per-feed 5
+      - name: Index new articles
+        run: PYTHONPATH=src python -m newsrag.index.pipeline
