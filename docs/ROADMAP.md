@@ -8,7 +8,7 @@ Status: `[ ]` todo, `[~]` doing, `[x]` done. Orchestrator updates this file. Cur
 - [x] Commit scaffold
 
 ## Step 1 — Fix and modularize ingest + index (CURRENT: ingest only, simple demo)
-- [~] `src/newsrag/models.py` (Article) + `src/newsrag/ingest.py` (read feeds, scrape, dedupe, save JSONL). Demo-size on purpose.
+- [x] `src/newsrag/models.py` (Article) + `src/newsrag/ingest.py` (read feeds, scrape, dedupe, save JSONL). Demo-size on purpose.
 - [ ] `config.py`, `models.py`
 - [ ] `ingest/`: read all feeds from `data/feeds.txt`, scrape, return `Article` (keep metadata)
 - [ ] `index/`: chunk per article, embed, upsert to Chroma with stable IDs + metadata
