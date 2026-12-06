@@ -22,6 +22,7 @@ import streamlit as st  # noqa: E402
 for _name in (
     "LLM_API_KEY", "LLM_MODEL", "LLM_BASE_URL", "NEWSRAG_RETRIEVER",
     "NEWSRAG_REFRESH_MINUTES", "NEWSRAG_REFRESH_PER_FEED",
+    "LLM_FALLBACK_MODELS", "LLM_MAX_RETRIES", "LLM_MAX_TOKENS",
 ):
     try:
         if _name in st.secrets:
