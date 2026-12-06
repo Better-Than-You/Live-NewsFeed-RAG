@@ -16,7 +16,7 @@ A retrieval-augmented question-answering system over live news. It ingests RSS f
 | Hybrid (BM25 + vector, RRF) | 0.894 | 1.000 | 0.941 | 0.03 s |
 | **Hybrid + cross-encoder rerank** (default) | **0.957** | 1.000 | **0.979** | 0.74 s |
 
-*CPU only, retrieval only, after the index is built.
+*CPU only, retrieval only, after the index is built. Timings come from the logged run in `eval/results/cs1000.log`.
 
 - Hybrid + rerank answers 90 of 94 questions with the right article at rank 1; vector search alone answers 83.
 - BM25 helps most on short keyword queries (Hit@1 0.750 to 0.938, 16 questions).
@@ -48,7 +48,7 @@ flowchart LR
 - **Ingest** (`src/newsrag/ingest.py`): fetches feeds and scrapes article text in parallel, drops stubs under 200 characters, and de-duplicates by URL.
 - **Index** (`src/newsrag/index/`): chunks with stable IDs (hash of the URL plus chunk number), so re-running never duplicates. Each chunk stores title, URL, source, and published time (also as an epoch number for date filters).
 - **Retrieve** (`src/newsrag/retrieve/`): vector search, BM25, rank fusion, and a cross-encoder reranker behind one `search()` function with a strategy setting. Source and "last N days" filters apply to both the vector and BM25 sides.
-- **Generate** (`src/newsrag/generate/`): the prompt numbers each source; the answer lists only the sources it actually cites. Any OpenAI-compatible endpoint works (default: OpenRouter). With no key, or on an LLM error, it falls back to extractive answers instead of failing.
+- **Generate** (`src/newsrag/generate/`): the prompt numbers each source; the answer lists the sources it cites (all retrieved sources if it cites none). Any OpenAI-compatible endpoint works (default: OpenRouter). With no key, or on an LLM error, it falls back to extractive answers instead of failing.
 - **API and UI** (`src/newsrag/api/`): FastAPI with `POST /ask` and `GET /health`, plus a single-file chat page with no external assets. The BM25 index and reranker are warmed at startup.
 - **Evaluation** (`src/newsrag/evaluation/`): builds an index from a frozen corpus and compares retrievers on Hit@k and MRR, broken down by question kind.
 
@@ -65,7 +65,7 @@ python -m newsrag.ask "What happened to the Fort Hood shooter?"
 python -m uvicorn newsrag.api.app:app          # chat UI at http://127.0.0.1:8000
 ```
 
-The first run downloads two small models from Hugging Face (embedding model and reranker). Many news sites block scrapers; in one test run 101 of the 165 listed feeds responded and 79 yielded articles.
+The first run downloads two small models from Hugging Face (embedding model and reranker). Many news sites block scrapers; in one test run (not kept in the repo) 101 of the 165 listed feeds responded and 79 yielded articles.
 
 ### Use a real LLM (optional)
 
@@ -110,11 +110,11 @@ pip install -r requirements-dev.txt && python -m pytest -q
 
 ## Design decisions
 
-- **Measured, not assumed.** Three retrievers and three chunk sizes were compared on the same questions. The default is the best one on Hit@1 and MRR, and the doc says what it costs in latency.
+- **Measured, not assumed.** Three retrievers and three chunk sizes were compared on the same questions. At the default chunk size, hybrid + rerank is best on Hit@1 and MRR; a larger chunk size scored slightly higher in the ablation at higher latency, and the docs state the latency cost.
 - **Hybrid search for news.** Dense embeddings blur rare names and numbers ("Eärendil-1", "Fisayo Soyombo"). BM25 recovers them; the reranker then fixes the ordering.
 - **Graceful degradation.** No LLM key or an API error never breaks the app; it answers extractively and labels the mode.
 - **Stable IDs and idempotent upserts.** Re-running ingestion is safe.
-- **Cited sources only.** The answer lists the articles it cites, not everything retrieved.
+- **Cited sources first.** The answer lists the articles it cites rather than everything retrieved (it falls back to all retrieved sources if nothing is cited).
 
 ## Limitations and next steps
 

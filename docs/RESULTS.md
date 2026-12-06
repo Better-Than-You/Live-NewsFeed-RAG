@@ -1,7 +1,7 @@
 # Retrieval results
 
 All numbers below come from `python -m newsrag.evaluation.run` on 2026-12-06, CPU only, one run each.
-Raw per-question output: `eval/results/cs{500,1000,1500}.json`.
+Raw per-question output: `eval/results/cs{500,1000,1500}.json`; console logs with timings: `eval/results/cs{500,1000,1500}.log`.
 
 ## Setup
 
@@ -30,7 +30,7 @@ Metrics: **Hit@k** = share of questions with a relevant article in the top k; **
 | Hybrid (BM25 + vector, RRF) | 0.894 | 1.000 | 1.000 | 0.941 | 84 / 94 | 0.03 s |
 | Hybrid + cross-encoder rerank | **0.957** | 1.000 | 1.000 | **0.979** | **90 / 94** | 0.74 s |
 
-*Retrieval only, after the index is built, measured on a shared CPU. The reranker dominates the cost.
+*Retrieval only, after the index is built, measured on a shared CPU (seconds for 94 questions in `eval/results/cs1000.log`, divided by 94). The reranker dominates the cost.
 
 By question kind (Hit@1):
 
@@ -42,7 +42,7 @@ By question kind (Hit@1):
 
 What the numbers say:
 - Vector search alone already finds a relevant article in the top 5 for 97.9% of questions.
-- BM25 helps most on keyword queries (Hit@1 0.750 to 0.938): rare names and numbers that embeddings blur. It slightly hurts paraphrase Hit@1 (0.976 to 0.905), where the keyword signal adds noise.
+- BM25 helps most on keyword queries (Hit@1 0.750 to 0.938): rare names and numbers that embeddings blur. It lowers paraphrase Hit@1 by 3 questions (0.976 to 0.905), where the keyword signal adds noise.
 - The reranker gives the largest gain at rank 1: 83 to 90 of 94 questions answered by the top result, MRR 0.932 to 0.979. It is about 25x slower per query than hybrid.
 
 ## Chunk-size ablation
@@ -82,4 +82,4 @@ PYTHONPATH=src python -m newsrag.evaluation.run \
   --out eval/results/cs1000.json
 ```
 
-The first run downloads the two models from Hugging Face. Indexing takes about 90 seconds on CPU.
+The first run downloads the two models from Hugging Face. Indexing the corpus took 69 to 88 seconds on CPU in these runs (see the logs).
