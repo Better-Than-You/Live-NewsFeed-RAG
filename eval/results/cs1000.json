@@ -1,0 +1,2937 @@
+{
+  "config": {
+    "retrievers": [
+      "vector",
+      "hybrid",
+      "hybrid_rerank"
+    ],
+    "chunk_size": 1000,
+    "chunk_overlap": 200,
+    "model": "all-MiniLM-L6-v2",
+    "fetch_n": 30
+  },
+  "results": {
+    "vector": {
+      "summary": {
+        "n": 94,
+        "hit@1": 0.8829787234042553,
+        "hit@3": 0.9680851063829787,
+        "hit@5": 0.9787234042553191,
+        "mrr": 0.9317375886524822
+      },
+      "by_kind": {
+        "paraphrase": {
+          "n": 42,
+          "hit@1": 0.9761904761904762,
+          "hit@3": 0.9761904761904762,
+          "hit@5": 0.9761904761904762,
+          "mrr": 0.9801587301587301
+        },
+        "detail": {
+          "n": 36,
+          "hit@1": 0.8333333333333334,
+          "hit@3": 0.9722222222222222,
+          "hit@5": 1.0,
+          "mrr": 0.9097222222222222
+        },
+        "keyword": {
+          "n": 16,
+          "hit@1": 0.75,
+          "hit@3": 0.9375,
+          "hit@5": 0.9375,
+          "mrr": 0.8541666666666666
+        }
+      },
+      "per_question": [
+        {
+          "id": 1,
+          "question": "Why have disciplinary proceedings stalled against officials suspended after the Goa nightclub fire?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 2,
+          "question": "Who died after a suspected shark attack near Narooma on the NSW South Coast?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 3,
+          "question": "Which journalist won the highest honour at this year's Walkley Awards?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 4,
+          "question": "What happened to the Venezuelan opposition leader's motorcade on the way to Guanare?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 5,
+          "question": "How much money does the US Defense Secretary say the military needs at a bare minimum?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 6,
+          "question": "What did the head of Britain's foreign intelligence service warn about AI at the Doha Forum?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 7,
+          "question": "Why did Spar take a big accounting hit on its grocery delivery app?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 8,
+          "question": "Is the SatrixNow platform working again after the EasyEquities hack?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 9,
+          "question": "Which foreign nationals were killed in the attack on the mine in Balochistan?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 10,
+          "question": "Why are South Koreans flocking to a small Japanese island near Busan?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 11,
+          "question": "How do voters cast ballots in the Gambia without paper?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 12,
+          "question": "Which artist topped ArtReview's most influential list for a second year?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 13,
+          "question": "Did Prince Harry win back publicly funded police protection in Britain?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 14,
+          "question": "What did the WHO's cancer research agency decide about smoking marijuana?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 15,
+          "question": "Why did thousands of protesters march over the Brooklyn Bridge to City Hall?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 16,
+          "question": "What did Trump name after John Wayne by executive order?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 17,
+          "question": "Who is taking over as the White House press secretary?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 18,
+          "question": "What prison term does Luigi Mangione say he deserves instead of life?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 19,
+          "question": "How was the Fort Hood gunman put to death?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 20,
+          "question": "How many times did Nvidia's CEO say he did not recall during the House hearing?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 21,
+          "question": "What weaknesses in internet cryptography did the AI labs report to the government?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 22,
+          "question": "How did Ireland's women's football team qualify for the World Cup?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 23,
+          "question": "How large is the Democratic majority in the House after the midterms?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 24,
+          "question": "What is the prison dealing with after supporters mailed holiday cards to a convicted nurse?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 25,
+          "question": "Which British man was released after nearly two decades detained in the UAE?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 26,
+          "question": "How was a trapped wild dog puppy saved in central Australia?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 6,
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "rr": 0.16666666666666666
+        },
+        {
+          "id": 27,
+          "question": "How does YouTube plan to treat music made entirely by AI when paying out subscription revenue?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 28,
+          "question": "What have astronomers learned about the oldest compact red object seen by the Webb telescope?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 29,
+          "question": "Why did a social-media company run by Trump's family need to post extra collateral on a loan?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 30,
+          "question": "Why was the chipmaker late with its quarterly report to US regulators?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 31,
+          "question": "What did OpenAI announce about the generalized Poincare conjecture?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 32,
+          "question": "Which ancient geological structure in southern Africa is waking up after 100 million years?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 33,
+          "question": "How many people played during the rapper's in-game concert in Fortnite?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 34,
+          "question": "When will the prequel spinoff of The Boys premiere?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 35,
+          "question": "What do sources say about the American fighter jet lost over the Strait of Hormuz?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 36,
+          "question": "Why can some tiny water animals survive extreme radiation and dryness?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 37,
+          "question": "What did a meta-analysis find connecting cold sores and dementia?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 38,
+          "question": "How can paint have color without any pigment?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 39,
+          "question": "Why are mice and rats physically unable to throw up?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 40,
+          "question": "Which actress who played a charge nurse on Chicago Med has died?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 41,
+          "question": "How long could it take the US to regain measles elimination status?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 42,
+          "question": "Why is a 60-year-old triathlete from Western Australia retiring after Busselton?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 43,
+          "question": "What cash rate do economists expect the Reserve Bank to hold into 2027?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 44,
+          "question": "Which Sundowns players scored the quickfire goals against City?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 45,
+          "question": "How big was the Pentagon award to the rare earth magnet company backed by Trump Jr.'s firm?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 46,
+          "question": "How many apprenticeships a year is Labour pledging from 2030?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 47,
+          "question": "What is Google's internal codename for Android 18?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 48,
+          "question": "How bright could the orbiting mirror startup's satellite make a 5-kilometer patch of Earth?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 49,
+          "question": "Which mandatory standards is China planning for humanoid robots?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 50,
+          "question": "What share of LinkedIn posts did GPTZero flag as AI-generated?",
+          "kind": "detail",
+          "rank_of_first_relevant": 2,
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": 51,
+          "question": "How many workers left NASA's Goddard Space Flight Center through buyouts and early retirements?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 52,
+          "question": "What is the name of the faintest supernova astronomers have found?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 53,
+          "question": "Who is the Honduran house painter shot by an immigration officer in Texas?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 54,
+          "question": "Which conservancy's chief executive stepped aside after his arrest in Kenya?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 55,
+          "question": "Which Nigerian investigative outlet's editor was remanded over cyberstalking charges?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 56,
+          "question": "What did the Brooklyn arts center apologize for hosting?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 57,
+          "question": "Why did Dyson's smart toothbrush with a camera fail?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 58,
+          "question": "How many items were in the Game Informer vault GameStop listed on eBay?",
+          "kind": "detail",
+          "rank_of_first_relevant": 2,
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": 59,
+          "question": "Which earbuds record both phone calls and in-person conversations?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 60,
+          "question": "What did the Seagate report find about companies deleting data to cut costs?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 61,
+          "question": "What career did Peter Gabriel fantasize about instead of staying with Genesis?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 62,
+          "question": "How did an archaeologist use tunnels dug by looters to find Maya ruins?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 63,
+          "question": "Which Michigan Democrat agreed to a book deal?",
+          "kind": "detail",
+          "rank_of_first_relevant": 2,
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": 64,
+          "question": "What did a small plane do over Havana before the Cuban military condemned it?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 65,
+          "question": "Why does Amanda Seyfried refuse to host Saturday Night Live?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 66,
+          "question": "Which actress was told she was too old to play Daphne in the Scooby-Doo series?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 67,
+          "question": "On what date will Road House 2 stream on Prime Video?",
+          "kind": "detail",
+          "rank_of_first_relevant": 2,
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": 68,
+          "question": "Who runs the hotline that connects children to a working actor playing Santa?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 69,
+          "question": "Why did the EFF pull out of the Tshwane coalition?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 70,
+          "question": "Why are Uber fares surging so much in South Africa?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 71,
+          "question": "What happened to the man behind the 4,908 missing bitcoin?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 72,
+          "question": "Where were three crates of petrol bombs seized by police in Northern Ireland?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 73,
+          "question": "Who did New Jersey Democrats write to about conditions at the East Orange veterans hospital?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 74,
+          "question": "How much has the Elizabeth Holmes documentary grossed worldwide?",
+          "kind": "detail",
+          "rank_of_first_relevant": 2,
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": 75,
+          "question": "Which Scottish minister was urged to publish an updated Budget?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 76,
+          "question": "Which chip will the upgraded MacBook Neo use?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 77,
+          "question": "Which party did Russian authorities bar from the elections?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 78,
+          "question": "What pattern of weather does the article say a Super El Nino brings?",
+          "kind": "detail",
+          "rank_of_first_relevant": 4,
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 1.0,
+          "rr": 0.25
+        },
+        {
+          "id": 79,
+          "question": "Daifuku",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 80,
+          "question": "SN 2024vjm",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 81,
+          "question": "Eärendil-1",
+          "kind": "keyword",
+          "rank_of_first_relevant": 2,
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": 82,
+          "question": "Izaguirre San Antonio",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 83,
+          "question": "Vulcan Elements",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 84,
+          "question": "Ear Note earbuds",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 85,
+          "question": "Santa Speaking Live",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 86,
+          "question": "Pioneer Works Palantir",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 87,
+          "question": "Ol Pejeta",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 88,
+          "question": "MacBook Neo 2",
+          "kind": "keyword",
+          "rank_of_first_relevant": 2,
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": 89,
+          "question": "Goddard buyouts",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 90,
+          "question": "GPTZero LinkedIn",
+          "kind": "keyword",
+          "rank_of_first_relevant": 2,
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": 91,
+          "question": "Fisayo Soyombo",
+          "kind": "keyword",
+          "rank_of_first_relevant": 6,
+          "hit@1": 0.0,
+          "hit@3": 0.0,
+          "hit@5": 0.0,
+          "rr": 0.16666666666666666
+        },
+        {
+          "id": 92,
+          "question": "Game Informer Vault",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 93,
+          "question": "Elf Annie",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 94,
+          "question": "MIIT humanoid",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        }
+      ]
+    },
+    "hybrid": {
+      "summary": {
+        "n": 94,
+        "hit@1": 0.8936170212765957,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "mrr": 0.9414893617021277
+      },
+      "by_kind": {
+        "paraphrase": {
+          "n": 42,
+          "hit@1": 0.9047619047619048,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.9484126984126985
+        },
+        "detail": {
+          "n": 36,
+          "hit@1": 0.8611111111111112,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.925925925925926
+        },
+        "keyword": {
+          "n": 16,
+          "hit@1": 0.9375,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.9583333333333334
+        }
+      },
+      "per_question": [
+        {
+          "id": 1,
+          "question": "Why have disciplinary proceedings stalled against officials suspended after the Goa nightclub fire?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 2,
+          "question": "Who died after a suspected shark attack near Narooma on the NSW South Coast?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 3,
+          "question": "Which journalist won the highest honour at this year's Walkley Awards?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 4,
+          "question": "What happened to the Venezuelan opposition leader's motorcade on the way to Guanare?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 5,
+          "question": "How much money does the US Defense Secretary say the military needs at a bare minimum?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 6,
+          "question": "What did the head of Britain's foreign intelligence service warn about AI at the Doha Forum?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 7,
+          "question": "Why did Spar take a big accounting hit on its grocery delivery app?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 8,
+          "question": "Is the SatrixNow platform working again after the EasyEquities hack?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 9,
+          "question": "Which foreign nationals were killed in the attack on the mine in Balochistan?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 2,
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": 10,
+          "question": "Why are South Koreans flocking to a small Japanese island near Busan?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 11,
+          "question": "How do voters cast ballots in the Gambia without paper?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 2,
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": 12,
+          "question": "Which artist topped ArtReview's most influential list for a second year?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 13,
+          "question": "Did Prince Harry win back publicly funded police protection in Britain?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 14,
+          "question": "What did the WHO's cancer research agency decide about smoking marijuana?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 15,
+          "question": "Why did thousands of protesters march over the Brooklyn Bridge to City Hall?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 16,
+          "question": "What did Trump name after John Wayne by executive order?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 17,
+          "question": "Who is taking over as the White House press secretary?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 18,
+          "question": "What prison term does Luigi Mangione say he deserves instead of life?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 19,
+          "question": "How was the Fort Hood gunman put to death?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 20,
+          "question": "How many times did Nvidia's CEO say he did not recall during the House hearing?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 3,
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 0.3333333333333333
+        },
+        {
+          "id": 21,
+          "question": "What weaknesses in internet cryptography did the AI labs report to the government?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 22,
+          "question": "How did Ireland's women's football team qualify for the World Cup?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 23,
+          "question": "How large is the Democratic majority in the House after the midterms?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 24,
+          "question": "What is the prison dealing with after supporters mailed holiday cards to a convicted nurse?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 25,
+          "question": "Which British man was released after nearly two decades detained in the UAE?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 26,
+          "question": "How was a trapped wild dog puppy saved in central Australia?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 2,
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": 27,
+          "question": "How does YouTube plan to treat music made entirely by AI when paying out subscription revenue?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 28,
+          "question": "What have astronomers learned about the oldest compact red object seen by the Webb telescope?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 29,
+          "question": "Why did a social-media company run by Trump's family need to post extra collateral on a loan?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 30,
+          "question": "Why was the chipmaker late with its quarterly report to US regulators?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 31,
+          "question": "What did OpenAI announce about the generalized Poincare conjecture?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 32,
+          "question": "Which ancient geological structure in southern Africa is waking up after 100 million years?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 33,
+          "question": "How many people played during the rapper's in-game concert in Fortnite?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 34,
+          "question": "When will the prequel spinoff of The Boys premiere?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 35,
+          "question": "What do sources say about the American fighter jet lost over the Strait of Hormuz?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 36,
+          "question": "Why can some tiny water animals survive extreme radiation and dryness?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 37,
+          "question": "What did a meta-analysis find connecting cold sores and dementia?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 38,
+          "question": "How can paint have color without any pigment?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 39,
+          "question": "Why are mice and rats physically unable to throw up?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 40,
+          "question": "Which actress who played a charge nurse on Chicago Med has died?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 41,
+          "question": "How long could it take the US to regain measles elimination status?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 42,
+          "question": "Why is a 60-year-old triathlete from Western Australia retiring after Busselton?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 43,
+          "question": "What cash rate do economists expect the Reserve Bank to hold into 2027?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 44,
+          "question": "Which Sundowns players scored the quickfire goals against City?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 45,
+          "question": "How big was the Pentagon award to the rare earth magnet company backed by Trump Jr.'s firm?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 46,
+          "question": "How many apprenticeships a year is Labour pledging from 2030?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 47,
+          "question": "What is Google's internal codename for Android 18?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 48,
+          "question": "How bright could the orbiting mirror startup's satellite make a 5-kilometer patch of Earth?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 49,
+          "question": "Which mandatory standards is China planning for humanoid robots?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 50,
+          "question": "What share of LinkedIn posts did GPTZero flag as AI-generated?",
+          "kind": "detail",
+          "rank_of_first_relevant": 2,
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": 51,
+          "question": "How many workers left NASA's Goddard Space Flight Center through buyouts and early retirements?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 52,
+          "question": "What is the name of the faintest supernova astronomers have found?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 53,
+          "question": "Who is the Honduran house painter shot by an immigration officer in Texas?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 54,
+          "question": "Which conservancy's chief executive stepped aside after his arrest in Kenya?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 55,
+          "question": "Which Nigerian investigative outlet's editor was remanded over cyberstalking charges?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 56,
+          "question": "What did the Brooklyn arts center apologize for hosting?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 57,
+          "question": "Why did Dyson's smart toothbrush with a camera fail?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 58,
+          "question": "How many items were in the Game Informer vault GameStop listed on eBay?",
+          "kind": "detail",
+          "rank_of_first_relevant": 2,
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": 59,
+          "question": "Which earbuds record both phone calls and in-person conversations?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 60,
+          "question": "What did the Seagate report find about companies deleting data to cut costs?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 61,
+          "question": "What career did Peter Gabriel fantasize about instead of staying with Genesis?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 62,
+          "question": "How did an archaeologist use tunnels dug by looters to find Maya ruins?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 63,
+          "question": "Which Michigan Democrat agreed to a book deal?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 64,
+          "question": "What did a small plane do over Havana before the Cuban military condemned it?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 65,
+          "question": "Why does Amanda Seyfried refuse to host Saturday Night Live?",
+          "kind": "detail",
+          "rank_of_first_relevant": 2,
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": 66,
+          "question": "Which actress was told she was too old to play Daphne in the Scooby-Doo series?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 67,
+          "question": "On what date will Road House 2 stream on Prime Video?",
+          "kind": "detail",
+          "rank_of_first_relevant": 2,
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": 68,
+          "question": "Who runs the hotline that connects children to a working actor playing Santa?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 69,
+          "question": "Why did the EFF pull out of the Tshwane coalition?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 70,
+          "question": "Why are Uber fares surging so much in South Africa?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 71,
+          "question": "What happened to the man behind the 4,908 missing bitcoin?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 72,
+          "question": "Where were three crates of petrol bombs seized by police in Northern Ireland?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 73,
+          "question": "Who did New Jersey Democrats write to about conditions at the East Orange veterans hospital?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 74,
+          "question": "How much has the Elizabeth Holmes documentary grossed worldwide?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 75,
+          "question": "Which Scottish minister was urged to publish an updated Budget?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 76,
+          "question": "Which chip will the upgraded MacBook Neo use?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 77,
+          "question": "Which party did Russian authorities bar from the elections?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 78,
+          "question": "What pattern of weather does the article say a Super El Nino brings?",
+          "kind": "detail",
+          "rank_of_first_relevant": 3,
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 0.3333333333333333
+        },
+        {
+          "id": 79,
+          "question": "Daifuku",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 80,
+          "question": "SN 2024vjm",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 81,
+          "question": "Eärendil-1",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 82,
+          "question": "Izaguirre San Antonio",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 83,
+          "question": "Vulcan Elements",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 84,
+          "question": "Ear Note earbuds",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 85,
+          "question": "Santa Speaking Live",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 86,
+          "question": "Pioneer Works Palantir",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 87,
+          "question": "Ol Pejeta",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 88,
+          "question": "MacBook Neo 2",
+          "kind": "keyword",
+          "rank_of_first_relevant": 3,
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 0.3333333333333333
+        },
+        {
+          "id": 89,
+          "question": "Goddard buyouts",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 90,
+          "question": "GPTZero LinkedIn",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 91,
+          "question": "Fisayo Soyombo",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 92,
+          "question": "Game Informer Vault",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 93,
+          "question": "Elf Annie",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 94,
+          "question": "MIIT humanoid",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        }
+      ]
+    },
+    "hybrid_rerank": {
+      "summary": {
+        "n": 94,
+        "hit@1": 0.9574468085106383,
+        "hit@3": 1.0,
+        "hit@5": 1.0,
+        "mrr": 0.9787234042553191
+      },
+      "by_kind": {
+        "paraphrase": {
+          "n": 42,
+          "hit@1": 0.9523809523809523,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.9761904761904762
+        },
+        "detail": {
+          "n": 36,
+          "hit@1": 0.9722222222222222,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.9861111111111112
+        },
+        "keyword": {
+          "n": 16,
+          "hit@1": 0.9375,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "mrr": 0.96875
+        }
+      },
+      "per_question": [
+        {
+          "id": 1,
+          "question": "Why have disciplinary proceedings stalled against officials suspended after the Goa nightclub fire?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 2,
+          "question": "Who died after a suspected shark attack near Narooma on the NSW South Coast?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 3,
+          "question": "Which journalist won the highest honour at this year's Walkley Awards?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 4,
+          "question": "What happened to the Venezuelan opposition leader's motorcade on the way to Guanare?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 5,
+          "question": "How much money does the US Defense Secretary say the military needs at a bare minimum?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 6,
+          "question": "What did the head of Britain's foreign intelligence service warn about AI at the Doha Forum?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 7,
+          "question": "Why did Spar take a big accounting hit on its grocery delivery app?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 8,
+          "question": "Is the SatrixNow platform working again after the EasyEquities hack?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 9,
+          "question": "Which foreign nationals were killed in the attack on the mine in Balochistan?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 2,
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": 10,
+          "question": "Why are South Koreans flocking to a small Japanese island near Busan?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 11,
+          "question": "How do voters cast ballots in the Gambia without paper?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 2,
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": 12,
+          "question": "Which artist topped ArtReview's most influential list for a second year?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 13,
+          "question": "Did Prince Harry win back publicly funded police protection in Britain?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 14,
+          "question": "What did the WHO's cancer research agency decide about smoking marijuana?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 15,
+          "question": "Why did thousands of protesters march over the Brooklyn Bridge to City Hall?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 16,
+          "question": "What did Trump name after John Wayne by executive order?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 17,
+          "question": "Who is taking over as the White House press secretary?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 18,
+          "question": "What prison term does Luigi Mangione say he deserves instead of life?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 19,
+          "question": "How was the Fort Hood gunman put to death?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 20,
+          "question": "How many times did Nvidia's CEO say he did not recall during the House hearing?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 21,
+          "question": "What weaknesses in internet cryptography did the AI labs report to the government?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 22,
+          "question": "How did Ireland's women's football team qualify for the World Cup?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 23,
+          "question": "How large is the Democratic majority in the House after the midterms?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 24,
+          "question": "What is the prison dealing with after supporters mailed holiday cards to a convicted nurse?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 25,
+          "question": "Which British man was released after nearly two decades detained in the UAE?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 26,
+          "question": "How was a trapped wild dog puppy saved in central Australia?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 27,
+          "question": "How does YouTube plan to treat music made entirely by AI when paying out subscription revenue?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 28,
+          "question": "What have astronomers learned about the oldest compact red object seen by the Webb telescope?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 29,
+          "question": "Why did a social-media company run by Trump's family need to post extra collateral on a loan?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 30,
+          "question": "Why was the chipmaker late with its quarterly report to US regulators?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 31,
+          "question": "What did OpenAI announce about the generalized Poincare conjecture?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 32,
+          "question": "Which ancient geological structure in southern Africa is waking up after 100 million years?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 33,
+          "question": "How many people played during the rapper's in-game concert in Fortnite?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 34,
+          "question": "When will the prequel spinoff of The Boys premiere?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 35,
+          "question": "What do sources say about the American fighter jet lost over the Strait of Hormuz?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 36,
+          "question": "Why can some tiny water animals survive extreme radiation and dryness?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 37,
+          "question": "What did a meta-analysis find connecting cold sores and dementia?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 38,
+          "question": "How can paint have color without any pigment?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 39,
+          "question": "Why are mice and rats physically unable to throw up?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 40,
+          "question": "Which actress who played a charge nurse on Chicago Med has died?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 41,
+          "question": "How long could it take the US to regain measles elimination status?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 42,
+          "question": "Why is a 60-year-old triathlete from Western Australia retiring after Busselton?",
+          "kind": "paraphrase",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 43,
+          "question": "What cash rate do economists expect the Reserve Bank to hold into 2027?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 44,
+          "question": "Which Sundowns players scored the quickfire goals against City?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 45,
+          "question": "How big was the Pentagon award to the rare earth magnet company backed by Trump Jr.'s firm?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 46,
+          "question": "How many apprenticeships a year is Labour pledging from 2030?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 47,
+          "question": "What is Google's internal codename for Android 18?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 48,
+          "question": "How bright could the orbiting mirror startup's satellite make a 5-kilometer patch of Earth?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 49,
+          "question": "Which mandatory standards is China planning for humanoid robots?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 50,
+          "question": "What share of LinkedIn posts did GPTZero flag as AI-generated?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 51,
+          "question": "How many workers left NASA's Goddard Space Flight Center through buyouts and early retirements?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 52,
+          "question": "What is the name of the faintest supernova astronomers have found?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 53,
+          "question": "Who is the Honduran house painter shot by an immigration officer in Texas?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 54,
+          "question": "Which conservancy's chief executive stepped aside after his arrest in Kenya?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 55,
+          "question": "Which Nigerian investigative outlet's editor was remanded over cyberstalking charges?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 56,
+          "question": "What did the Brooklyn arts center apologize for hosting?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 57,
+          "question": "Why did Dyson's smart toothbrush with a camera fail?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 58,
+          "question": "How many items were in the Game Informer vault GameStop listed on eBay?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 59,
+          "question": "Which earbuds record both phone calls and in-person conversations?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 60,
+          "question": "What did the Seagate report find about companies deleting data to cut costs?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 61,
+          "question": "What career did Peter Gabriel fantasize about instead of staying with Genesis?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 62,
+          "question": "How did an archaeologist use tunnels dug by looters to find Maya ruins?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 63,
+          "question": "Which Michigan Democrat agreed to a book deal?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 64,
+          "question": "What did a small plane do over Havana before the Cuban military condemned it?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 65,
+          "question": "Why does Amanda Seyfried refuse to host Saturday Night Live?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 66,
+          "question": "Which actress was told she was too old to play Daphne in the Scooby-Doo series?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 67,
+          "question": "On what date will Road House 2 stream on Prime Video?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 68,
+          "question": "Who runs the hotline that connects children to a working actor playing Santa?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 69,
+          "question": "Why did the EFF pull out of the Tshwane coalition?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 70,
+          "question": "Why are Uber fares surging so much in South Africa?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 71,
+          "question": "What happened to the man behind the 4,908 missing bitcoin?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 72,
+          "question": "Where were three crates of petrol bombs seized by police in Northern Ireland?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 73,
+          "question": "Who did New Jersey Democrats write to about conditions at the East Orange veterans hospital?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 74,
+          "question": "How much has the Elizabeth Holmes documentary grossed worldwide?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 75,
+          "question": "Which Scottish minister was urged to publish an updated Budget?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 76,
+          "question": "Which chip will the upgraded MacBook Neo use?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 77,
+          "question": "Which party did Russian authorities bar from the elections?",
+          "kind": "detail",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 78,
+          "question": "What pattern of weather does the article say a Super El Nino brings?",
+          "kind": "detail",
+          "rank_of_first_relevant": 2,
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": 79,
+          "question": "Daifuku",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 80,
+          "question": "SN 2024vjm",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 81,
+          "question": "Eärendil-1",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 82,
+          "question": "Izaguirre San Antonio",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 83,
+          "question": "Vulcan Elements",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 84,
+          "question": "Ear Note earbuds",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 85,
+          "question": "Santa Speaking Live",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 86,
+          "question": "Pioneer Works Palantir",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 87,
+          "question": "Ol Pejeta",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 88,
+          "question": "MacBook Neo 2",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 89,
+          "question": "Goddard buyouts",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 90,
+          "question": "GPTZero LinkedIn",
+          "kind": "keyword",
+          "rank_of_first_relevant": 2,
+          "hit@1": 0.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 0.5
+        },
+        {
+          "id": 91,
+          "question": "Fisayo Soyombo",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 92,
+          "question": "Game Informer Vault",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 93,
+          "question": "Elf Annie",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        },
+        {
+          "id": 94,
+          "question": "MIIT humanoid",
+          "kind": "keyword",
+          "rank_of_first_relevant": 1,
+          "hit@1": 1.0,
+          "hit@3": 1.0,
+          "hit@5": 1.0,
+          "rr": 1.0
+        }
+      ]
+    }
+  }
+}
