@@ -1,0 +1,10 @@
+.git
+.claude
+vector_db
+eval
+tests
+docs
+__pycache__
+*.pyc
+.venv
+data/articles.jsonl
