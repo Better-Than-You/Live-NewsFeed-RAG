@@ -13,6 +13,7 @@ from newsrag.index.pipeline import index_articles, load_articles
 from newsrag.index.store import get_collection
 from newsrag.models import RetrievedChunk
 from newsrag.retrieve.hybrid import BM25Index, build_bm25_index, hybrid_retrieve
+from newsrag.retrieve.rerank import rerank
 from newsrag.retrieve.retriever import retrieve
 
 
@@ -32,9 +33,19 @@ def _hybrid_retriever(collection: Any, query: str, n: int) -> list[RetrievedChun
     return hybrid_retrieve(collection, _BM25_CACHE[key], query, k=n)
 
 
+RERANK_CANDIDATES = 50  # how many fused candidates the cross-encoder re-scores
+
+
+def _hybrid_rerank_retriever(collection: Any, query: str, n: int) -> list[RetrievedChunk]:
+    """Hybrid search for candidates, then re-order them with a cross-encoder."""
+    candidates = _hybrid_retriever(collection, query, max(n, RERANK_CANDIDATES))
+    return rerank(query, candidates, top_n=n)
+
+
 RETRIEVERS: dict[str, Callable[[Any, str, int], list[RetrievedChunk]]] = {
     "vector": _vector_retriever,
     "hybrid": _hybrid_retriever,
+    "hybrid_rerank": _hybrid_rerank_retriever,
 }
 
 
