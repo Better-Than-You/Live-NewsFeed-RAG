@@ -1,3 +1,13 @@
+---
+title: Live News RAG
+emoji: 📰
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # Live News RAG
 
 A retrieval-augmented question-answering system over live news. It ingests RSS feeds, scrapes full articles, indexes them in a vector database, and answers questions with cited sources. The retriever was chosen by measuring three options on a hand-labelled evaluation set.
@@ -106,7 +116,7 @@ pip install -r requirements-dev.txt && python -m pytest -q
 
 - `.github/workflows/ci.yml` runs the tests on every push.
 - `.github/workflows/ingest.yml` is a scheduled job (every 6 hours) that ingests and indexes, keeping the index in the Actions cache. It has not been run on GitHub yet.
-- `Dockerfile` serves the API with the embedding model baked in. It has not been built yet.
+- `Dockerfile` serves the API on port 7860 with both models and a demo index baked in, for Hugging Face Spaces (steps in [docs/DEPLOY.md](docs/DEPLOY.md)). It has not been built or deployed yet. The hosted demo uses a frozen snapshot, not live feeds.
 
 ## Design decisions
 
