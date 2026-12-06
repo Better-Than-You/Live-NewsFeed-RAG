@@ -5,7 +5,7 @@ import re
 import pytest
 
 from newsrag.index.chunker import chunk_article, chunk_id
-from newsrag.models import Article
+from newsrag.models import Article, Chunk
 
 URL = "https://www.cbc.ca/news/story-1"
 OTHER_URL = "https://www.cbc.ca/news/story-2"
@@ -134,3 +134,82 @@ def test_no_overlap_chunks_do_not_repeat_tail() -> None:
     assert len(chunks) > 1
     for prev, nxt in zip(chunks, chunks[1:]):
         assert not (set(prev.text.split()[-3:]) & set(nxt.text.split()[:3]))
+
+
+# --- Regression: prototype chunking.py crash ---
+# split_text() returned plain strings and the loop did chunk["text"] (TypeError),
+# and article metadata was lost by flattening articles to feed.txt first.
+
+LONG_PARAGRAPHS = [
+    f"Sentence number {i} reports the event in a short paragraph." for i in range(12)
+]
+LONG_TEXT = "\n\n".join(LONG_PARAGRAPHS)
+
+
+def test_regression_chunks_are_chunk_objects_not_strings() -> None:
+    chunks = chunk_article(make_article(LONG_TEXT), size=200, overlap=50)
+    assert len(chunks) > 3
+    assert all(isinstance(c, Chunk) for c in chunks)
+    assert not any(isinstance(c, str) for c in chunks)
+
+
+def test_regression_chunk_text_is_accessible_and_nonempty() -> None:
+    article = make_article(LONG_TEXT)
+    chunks = chunk_article(article, size=200, overlap=50)
+    assert len(chunks) > 3
+    for c in chunks:
+        assert isinstance(c.text, str)
+        assert c.text.strip()
+        assert c.text in article.text
+
+
+def test_regression_metadata_survives_per_article() -> None:
+    first = Article(
+        url="https://www.cbc.ca/news/alpha",
+        title="Alpha title",
+        published="2026-12-01T10:00:00Z",
+        source="www.cbc.ca",
+        text=LONG_TEXT,
+    )
+    second = Article(
+        url="https://www.bbc.co.uk/news/beta",
+        title="Beta title",
+        published="2026-12-02T08:30:00Z",
+        source="www.bbc.co.uk",
+        text="\n\n".join(f"Beta paragraph {i} covers another story." for i in range(12)),
+    )
+    first_chunks = chunk_article(first, size=200, overlap=50)
+    second_chunks = chunk_article(second, size=200, overlap=50)
+    assert first_chunks and second_chunks
+    for c in first_chunks:
+        assert (c.url, c.title, c.published, c.source) == (
+            first.url,
+            first.title,
+            first.published,
+            first.source,
+        )
+    for c in second_chunks:
+        assert (c.url, c.title, c.published, c.source) == (
+            second.url,
+            second.title,
+            second.published,
+            second.source,
+        )
+
+
+def test_regression_chunk_ids_do_not_collide_across_articles() -> None:
+    first = make_article(LONG_TEXT, url=URL)
+    second = make_article(LONG_TEXT, url=OTHER_URL)
+    first_ids = [c.id for c in chunk_article(first, size=200, overlap=50)]
+    second_ids = [c.id for c in chunk_article(second, size=200, overlap=50)]
+    assert first_ids and second_ids
+    assert len(first_ids) == len(set(first_ids))
+    assert len(second_ids) == len(set(second_ids))
+    assert not set(first_ids) & set(second_ids)
+
+
+def test_regression_full_text_is_covered() -> None:
+    chunks = chunk_article(make_article(LONG_TEXT), size=200, overlap=50)
+    joined = "".join(c.text for c in chunks)
+    for paragraph in LONG_PARAGRAPHS:
+        assert paragraph in joined
