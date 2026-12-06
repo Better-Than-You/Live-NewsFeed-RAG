@@ -66,12 +66,18 @@ def scrape_article(url: str) -> str:
         return ""
 
 
-def ingest(feed_urls: list[str], per_feed: int = 5, workers: int = 8) -> list[Article]:
+def ingest(
+    feed_urls: list[str],
+    per_feed: int = 5,
+    workers: int = 8,
+    skip_urls: set[str] | None = None,
+) -> list[Article]:
     """Fetch entries from all feeds and scrape their text in parallel; return the articles kept.
 
     Output order follows feed order, then entry order. A URL seen in several feeds
     is scraped once and attributed to the first feed that listed it.
     Articles with the same normalised title and text are kept once (first wins).
+    URLs in `skip_urls` (e.g. already indexed) are never scraped or returned.
     """
     with ThreadPoolExecutor(max_workers=workers) as pool:
         # 1. fetch all feeds in parallel (pool.map keeps feed order)
@@ -80,10 +86,11 @@ def ingest(feed_urls: list[str], per_feed: int = 5, workers: int = 8) -> list[Ar
         # 2. dedupe URLs across feeds before scraping; first occurrence wins
         candidates: list[tuple[int, dict]] = []  # (feed index, entry)
         seen_urls: set[str] = set()
+        skip = skip_urls or set()
         for i, entries in enumerate(feed_entries):
             for entry in entries:
                 url = entry["url"]
-                if not url or url in seen_urls:
+                if not url or url in seen_urls or url in skip:
                     continue
                 seen_urls.add(url)
                 candidates.append((i, entry))
