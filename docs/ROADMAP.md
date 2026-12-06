@@ -6,37 +6,32 @@ Status: `[ ]` todo, `[~]` doing, `[x]` done. Orchestrator updates this file. One
 - [x] AGENTS.md, docs/, `.claude/agents/`, pytest config
 
 ## Step 1 — Ingest + index
-- [x] Article model + simple ingest
-- [x] `config.py`, `Chunk` model, chunker (stable IDs), Chroma store, index pipeline (skips indexed URLs)
-- [x] Tests for config and chunker
-- [x] Remove old prototype, untrack `vector_db/`
-- [x] Tests for store and index pipeline
+- [x] Article model, ingest, `config.py`, chunker (stable IDs), Chroma store, index pipeline
+- [x] Tests; old prototype removed, `vector_db/` untracked
 
-## Step 2 — Scale ingest (CURRENT)
-- [~] Ingest CLI args (`--max-feeds`, `--per-feed`, `--out`) + parallel scraping
-- [ ] Frozen eval corpus `eval/corpus.jsonl` (100+ articles, many sources)
+## Step 2 — Scale ingest
+- [x] Ingest CLI args and parallel scraping
+- [x] Frozen eval corpus `eval/corpus.jsonl` (846 articles, 75 sources)
 
 ## Step 3 — Retrieve + generate
-- [ ] `retrieve/retriever.py` (vector search, date/source filters, scores) + tests
-- [ ] `generate/prompt.py` (context + citations) + tests
-- [ ] `generate/llm.py` (OpenAI-compatible HTTP client, offline extractive fallback) + tests
-- [ ] `generate/answerer.py` + CLI `python -m newsrag.ask "question"`
+- [x] Vector retriever with source/date filters, prompt, OpenAI-compatible LLM client, extractive fallback, answerer, CLI
 
 ## Step 4 — Chat interface
-- [ ] FastAPI `POST /ask`, `GET /health` + tests
-- [ ] Single-page chat UI served by the app
+- [x] FastAPI `POST /ask`, `GET /health`, single-page chat UI
 
-## Step 5 — Eval (metrics for the README)
-- [ ] 30 hand-written questions with expected article URL (`eval/dataset.jsonl`)
-- [ ] `eval/metrics.py` (Hit@k, MRR) + tests, `eval/run.py`
-- [ ] Baseline run recorded in `docs/RESULTS.md`
-- [ ] Ablation: chunk size 500 / 1000 / 1500 recorded
+## Step 5 — Eval
+- [x] 94 hand-written questions, Hit@k and MRR, results in `docs/RESULTS.md`
+- [x] Chunk-size ablation 500 / 1000 / 1500
 
 ## Step 6 — Retrieval upgrade
-- [ ] Hybrid BM25 + vector (RRF fusion) + tests
-- [ ] Re-run eval, record delta in `docs/RESULTS.md`
+- [x] Hybrid BM25 + vector (RRF), cross-encoder rerank; default `hybrid_rerank`
 
 ## Step 7 — Ship
-- [ ] Scheduled ingestion (GitHub Actions)
-- [ ] `requirements.txt`, Dockerfile
-- [ ] README: architecture diagram, results table, how to run, design decisions
+- [x] `requirements.txt`, CI workflow, scheduled ingest workflow, Dockerfile, README with results
+- [ ] Verify: build the Dockerfile (no Docker daemon was available)
+- [ ] Verify: run both GitHub workflows on GitHub
+- [ ] Verify: run the LLM path against a live provider (no key was available)
+
+## Later
+- [ ] Larger eval set with independent labels
+- [ ] Answer-level evaluation, query rewriting, streaming
