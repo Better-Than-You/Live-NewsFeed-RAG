@@ -16,6 +16,7 @@ class Settings:
     chunk_size: int = 1000
     chunk_overlap: int = 200
     top_k: int = 5
+    retriever: str = "hybrid_rerank"
     llm_base_url: str = "https://openrouter.ai/api/v1"
     llm_model: str = "meta-llama/llama-3.3-70b-instruct:free"
     llm_api_key: str = ""
@@ -34,6 +35,7 @@ def get_settings() -> Settings:
         chunk_size=int(env.get("NEWSRAG_CHUNK_SIZE", d.chunk_size)),
         chunk_overlap=int(env.get("NEWSRAG_CHUNK_OVERLAP", d.chunk_overlap)),
         top_k=int(env.get("NEWSRAG_TOP_K", d.top_k)),
+        retriever=env.get("NEWSRAG_RETRIEVER", d.retriever),
         llm_base_url=env.get("LLM_BASE_URL", d.llm_base_url),
         llm_model=env.get("LLM_MODEL", d.llm_model),
         llm_api_key=env.get("LLM_API_KEY") or env.get("OPENROUTER_API_KEY") or d.llm_api_key,
