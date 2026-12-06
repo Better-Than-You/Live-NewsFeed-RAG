@@ -31,6 +31,7 @@ class Settings:
         "nvidia/nemotron-3.5-lightning:free",
     )
     llm_max_retries: int = 2
+    llm_max_tokens: int = 1500  # output cap; reasoning models also spend it on hidden reasoning
     llm_api_key: str = ""
 
 
@@ -59,5 +60,6 @@ def get_settings() -> Settings:
             else d.llm_fallback_models
         ),
         llm_max_retries=int(env.get("LLM_MAX_RETRIES", d.llm_max_retries)),
+        llm_max_tokens=int(env.get("LLM_MAX_TOKENS", d.llm_max_tokens)),
         llm_api_key=env.get("LLM_API_KEY") or env.get("OPENROUTER_API_KEY") or d.llm_api_key,
     )

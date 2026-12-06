@@ -64,6 +64,7 @@ def answer(
                         model,
                         settings.llm_api_key,
                         max_retries=retries,
+                        max_tokens=settings.llm_max_tokens,
                     )
             except LLMError:
                 # This model failed (network, API, or rate limit): try the next one

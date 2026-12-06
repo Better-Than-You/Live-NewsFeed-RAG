@@ -14,6 +14,7 @@ NO_ANSWER = "I could not find that in the retrieved news."
 MAX_SENTENCES = 3
 RETRY_STATUSES = frozenset({429, 502, 503})  # transient upstream errors worth retrying
 MAX_RETRY_WAIT_S = 10.0
+TRUNCATED_SUFFIX = " …"  # appended when the reply hit max_tokens
 
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
 _TOKEN = re.compile(r"[a-z0-9]+")
@@ -54,12 +55,17 @@ def complete(
     timeout: int = 60,
     max_retries: int = 2,
     sleep: Callable[[float], None] = time.sleep,
+    max_tokens: int = 1500,
 ) -> str:
     """Call a chat-completions endpoint and return the stripped reply text.
 
+    `max_tokens` caps the completion length sent in the payload. Reasoning models
+    count their hidden reasoning tokens against it, so keep it generous.
     Retries up to `max_retries` times on HTTP 429/502/503, waiting for the
     Retry-After header (capped at MAX_RETRY_WAIT_S) or 2 ** n seconds otherwise.
     Network exceptions and other HTTP errors are raised without retry.
+    If the reply stopped at the token cap (finish_reason "length"), the text is
+    returned with TRUNCATED_SUFFIX appended so readers can see it was cut.
     Errors never include the request URL, payload, or API key.
     """
     url = f"{base_url.rstrip('/')}/chat/completions"
@@ -71,7 +77,7 @@ def complete(
         "model": model,
         "messages": messages,
         "temperature": 0.2,
-        "max_tokens": 600,
+        "max_tokens": max_tokens,
     }
     attempt = 0
     while True:
@@ -92,13 +98,17 @@ def complete(
 
     try:
         data = resp.json()
-        content = data["choices"][0]["message"]["content"]
-    except (ValueError, KeyError, IndexError, TypeError):
+        choice = data["choices"][0]
+        content = choice["message"]["content"]
+        finish_reason = choice.get("finish_reason")
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
         raise LLMError("LLM response was not valid chat-completion JSON") from None
 
     text = (content or "").strip() if isinstance(content, str) else ""
     if not text:
         raise LLMError("LLM response had empty content")
+    if finish_reason == "length":
+        text += TRUNCATED_SUFFIX
     return text
 
 
