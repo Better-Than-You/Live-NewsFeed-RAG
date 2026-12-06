@@ -37,3 +37,23 @@ class RetrievedChunk:
     source: str
     chunk_index: int
     score: float  # 1 - cosine distance; higher is better
+
+
+@dataclass(frozen=True)
+class Source:
+    """One cited article, numbered for inline citations like [1]."""
+
+    index: int
+    title: str
+    url: str
+    source: str
+    published: str
+
+
+@dataclass(frozen=True)
+class Answer:
+    """A generated or extracted answer plus the sources it cites."""
+
+    text: str
+    sources: list[Source]
+    mode: str  # "llm", "extractive" or "none"
