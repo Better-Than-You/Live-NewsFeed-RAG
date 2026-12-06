@@ -1,4 +1,4 @@
-"""Hybrid retrieval: vector search and BM25 keyword search fused with Reciprocal Rank Fusion."""
+"""Hybrid retrieval: keyword-only BM25 search, plus vector and BM25 fused with Reciprocal Rank Fusion."""
 
 import re
 from dataclasses import dataclass, replace
@@ -75,14 +75,14 @@ def _bm25_ranking(
     source: str | None,
     since_ts: int | None,
     n_candidates: int,
-) -> list[RetrievedChunk]:
-    """Return up to n_candidates chunks with a positive BM25 score, best first, after filters."""
+) -> list[tuple[RetrievedChunk, float]]:
+    """Return up to n_candidates (chunk, bm25 score) pairs with score > 0, best first, after filters."""
     tokens = tokenize(query)
     if index.bm25 is None or not tokens:
         return []
     scores = index.bm25.get_scores(tokens)
     order = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
-    ranked: list[RetrievedChunk] = []
+    ranked: list[tuple[RetrievedChunk, float]] = []
     for i in order:
         if scores[i] <= 0:
             break  # scores are sorted descending, so the rest are zero too
@@ -91,10 +91,26 @@ def _bm25_ranking(
             continue
         if since_ts is not None and index.published_ts[i] < since_ts:
             continue
-        ranked.append(chunk)
+        ranked.append((chunk, float(scores[i])))
         if len(ranked) >= n_candidates:
             break
     return ranked
+
+
+def bm25_retrieve(
+    index: BM25Index,
+    query: str,
+    k: int = 5,
+    source: str | None = None,
+    since_ts: int | None = None,
+) -> list[RetrievedChunk]:
+    """Return the top k chunks by BM25 score alone (keyword search), best first, after filters."""
+    if not query or not query.strip() or k < 1:
+        return []
+    return [
+        replace(chunk, score=score)
+        for chunk, score in _bm25_ranking(index, query, source, since_ts, n_candidates=k)
+    ]
 
 
 def hybrid_retrieve(
@@ -114,7 +130,7 @@ def hybrid_retrieve(
     vector_hits = retrieve(
         collection, query, k=n_candidates, source=source, since_ts=since_ts
     )
-    bm25_hits = _bm25_ranking(index, query, source, since_ts, n_candidates)
+    bm25_hits = [c for c, _ in _bm25_ranking(index, query, source, since_ts, n_candidates)]
 
     # RRF: each list adds 1 / (rrf_k + rank) per chunk, rank starting at 1.
     # Chunks ranked high by both lists accumulate the most score.

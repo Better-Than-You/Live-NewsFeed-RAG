@@ -1,13 +1,18 @@
-"""Strategy-based entry point over the retrievers: vector, hybrid, or hybrid plus rerank."""
+"""Strategy-based entry point over the retrievers: vector, bm25, hybrid, or hybrid plus rerank."""
 
 from typing import Any
 
 from newsrag.models import RetrievedChunk
-from newsrag.retrieve.hybrid import BM25Index, build_bm25_index, hybrid_retrieve
+from newsrag.retrieve.hybrid import (
+    BM25Index,
+    bm25_retrieve,
+    build_bm25_index,
+    hybrid_retrieve,
+)
 from newsrag.retrieve.rerank import rerank
 from newsrag.retrieve.retriever import retrieve
 
-STRATEGIES: tuple[str, ...] = ("vector", "hybrid", "hybrid_rerank")
+STRATEGIES: tuple[str, ...] = ("vector", "bm25", "hybrid", "hybrid_rerank")
 RERANK_CANDIDATES = 50  # candidates handed to the cross-encoder before it picks the top k
 
 # Keyed by (collection id, chunk count): the id is unique per Chroma collection, and a new
@@ -49,6 +54,8 @@ def search(
         return retrieve(collection, query, k=k, source=source, since_ts=since_ts)
 
     index = get_bm25_index(collection)
+    if strategy == "bm25":
+        return bm25_retrieve(index, query, k=k, source=source, since_ts=since_ts)
     if strategy == "hybrid":
         return hybrid_retrieve(collection, index, query, k=k, source=source, since_ts=since_ts)
 
