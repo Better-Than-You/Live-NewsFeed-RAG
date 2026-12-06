@@ -56,6 +56,7 @@ def test_metadata_is_stored(collection) -> None:
             "url": URL_A,
             "source": "www.cbc.ca",
             "published": "2026-12-01T10:00:00Z",
+            "published_ts": 1796119200,
             "chunk_index": 3,
         }
     ]

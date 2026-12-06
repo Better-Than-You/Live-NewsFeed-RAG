@@ -4,6 +4,7 @@ from typing import Any
 
 import chromadb
 
+from newsrag.dates import parse_published_ts
 from newsrag.models import Chunk
 
 
@@ -47,6 +48,7 @@ def upsert_chunks(collection: Any, chunks: list[Chunk], batch_size: int = 64) ->
                     "url": c.url,
                     "source": c.source,
                     "published": c.published,
+                    "published_ts": parse_published_ts(c.published),
                     "chunk_index": c.chunk_index,
                 }
                 for c in batch
