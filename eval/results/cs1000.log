@@ -1,0 +1,18 @@
+Indexed 5399 chunks in 87.9s (db: /tmp/tmp1ey4ier2)
+| retriever | chunk_size | overlap | n | Hit@1 | Hit@3 | Hit@5 | MRR |
+|---|---|---|---|---|---|---|---|
+| vector | 1000 | 200 | 94 | 0.883 | 0.968 | 0.979 | 0.932 |
+| vector [detail] | 1000 | 200 | 36 | 0.833 | 0.972 | 1.000 | 0.910 |
+| vector [keyword] | 1000 | 200 | 16 | 0.750 | 0.938 | 0.938 | 0.854 |
+| vector [paraphrase] | 1000 | 200 | 42 | 0.976 | 0.976 | 0.976 | 0.980 |
+# vector: 1.2s for 94 questions
+| hybrid | 1000 | 200 | 94 | 0.894 | 1.000 | 1.000 | 0.941 |
+| hybrid [detail] | 1000 | 200 | 36 | 0.861 | 1.000 | 1.000 | 0.926 |
+| hybrid [keyword] | 1000 | 200 | 16 | 0.938 | 1.000 | 1.000 | 0.958 |
+| hybrid [paraphrase] | 1000 | 200 | 42 | 0.905 | 1.000 | 1.000 | 0.948 |
+# hybrid: 2.8s for 94 questions
+| hybrid_rerank | 1000 | 200 | 94 | 0.957 | 1.000 | 1.000 | 0.979 |
+| hybrid_rerank [detail] | 1000 | 200 | 36 | 0.972 | 1.000 | 1.000 | 0.986 |
+| hybrid_rerank [keyword] | 1000 | 200 | 16 | 0.938 | 1.000 | 1.000 | 0.969 |
+| hybrid_rerank [paraphrase] | 1000 | 200 | 42 | 0.952 | 1.000 | 1.000 | 0.976 |
+# hybrid_rerank: 69.6s for 94 questions
