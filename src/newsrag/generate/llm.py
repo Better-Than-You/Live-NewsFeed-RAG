@@ -85,7 +85,7 @@ def extractive_answer(question: str, chunks: list[RetrievedChunk]) -> str:
     seen: set[str] = set()  # chunk overlap repeats sentences; keep each once
     for chunk in chunks:
         for sentence in _SENTENCE_SPLIT.split(chunk.text.strip()):
-            sentence = sentence.strip()
+            sentence = " ".join(sentence.split())  # collapse newlines and extra spaces
             if not sentence or sentence in seen:
                 continue
             seen.add(sentence)
