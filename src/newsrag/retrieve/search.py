@@ -10,18 +10,19 @@ from newsrag.retrieve.retriever import retrieve
 STRATEGIES: tuple[str, ...] = ("vector", "hybrid", "hybrid_rerank")
 RERANK_CANDIDATES = 50  # candidates handed to the cross-encoder before it picks the top k
 
-# Keyed by (collection name, chunk count) so ingestion invalidates the index automatically
+# Keyed by (collection id, chunk count): the id is unique per Chroma collection, and a new
+# chunk count (after ingestion) invalidates the index automatically
 _bm25_cache: dict[tuple[str, int], BM25Index] = {}
 
 
 def get_bm25_index(collection: Any) -> BM25Index:
     """Return a cached BM25 index for the collection, rebuilding when its chunk count changes."""
-    name = collection.name
+    name = str(collection.id)
     key = (name, collection.count())
     cached = _bm25_cache.get(key)
     if cached is not None:
         return cached
-    # Drop stale entries for this collection so the cache holds one index per name
+    # Drop stale entries for this collection so the cache holds one index per collection
     for old_key in [k for k in _bm25_cache if k[0] == name]:
         del _bm25_cache[old_key]
     index = build_bm25_index(collection)
