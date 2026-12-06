@@ -46,6 +46,9 @@ class AskResponse(BaseModel):
     answer: str
     mode: str  # "llm", "extractive" or "none"
     sources: list[SourceOut]
+    model: str = ""  # LLM model that produced the answer; "" for extractive/none
+    retrieval_ms: float = 0.0
+    generation_ms: float = 0.0
 
 
 @lru_cache(maxsize=1)
@@ -101,6 +104,9 @@ def ask_endpoint(req: AskRequest, collection: Any = Depends(collection_dep)) -> 
     return AskResponse(
         answer=result.text,
         mode=result.mode,
+        model=result.model,
+        retrieval_ms=result.retrieval_ms,
+        generation_ms=result.generation_ms,
         sources=[
             SourceOut(
                 index=s.index,

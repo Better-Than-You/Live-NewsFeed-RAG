@@ -58,7 +58,7 @@ def answer(
                 # This model failed (network, API, or rate limit): try the next one
                 continue
             if text and text.strip():
-                return Answer(text, cited_sources(text, sources), "llm")
+                return Answer(text, cited_sources(text, sources), "llm", model=model)
 
     text = extractive_answer(question, chunks)
     return Answer(text, cited_sources(text, sources), "extractive")

@@ -1,6 +1,7 @@
 """Command-line entry point: retrieve chunks for a question and print a sourced answer."""
 
 import argparse
+import dataclasses
 import time
 from typing import Any
 
@@ -30,10 +31,16 @@ def ask(
         )
     # Only articles published within the last `days` days when a window is given
     since_ts = int(time.time()) - days * SECONDS_PER_DAY if days else None
+    start = time.perf_counter()
     chunks = search(
         collection, question, k or settings.top_k, source, since_ts, strategy=settings.retriever
     )
-    return answer(question, chunks, settings)
+    retrieval_ms = (time.perf_counter() - start) * 1000.0
+
+    start = time.perf_counter()
+    result = answer(question, chunks, settings)
+    generation_ms = (time.perf_counter() - start) * 1000.0
+    return dataclasses.replace(result, retrieval_ms=retrieval_ms, generation_ms=generation_ms)
 
 
 def format_answer(ans: Answer) -> str:
@@ -43,7 +50,11 @@ def format_answer(ans: Answer) -> str:
         lines += ["", "Sources:"]
         for src in ans.sources:
             lines.append(f"[{src.index}] {src.title} - {src.source} ({src.published}) {src.url}")
-    lines.append(f"(mode: {ans.mode})")
+    model_part = f", model: {ans.model}" if ans.model else ""
+    lines.append(
+        f"(mode: {ans.mode}{model_part}, retrieval {ans.retrieval_ms:.0f} ms, "
+        f"generation {ans.generation_ms:.0f} ms)"
+    )
     return "\n".join(lines)
 
 

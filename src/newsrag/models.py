@@ -58,3 +58,6 @@ class Answer:
     text: str
     sources: list[Source]
     mode: str  # "llm", "extractive" or "none"
+    model: str = ""  # LLM model that produced the text; "" for extractive/none
+    retrieval_ms: float = 0.0
+    generation_ms: float = 0.0
