@@ -26,10 +26,11 @@ MESSAGES = [
 class FakeResponse:
     """Minimal stand-in for requests.Response."""
 
-    def __init__(self, status_code=200, body=None, json_error=None, text=None):
+    def __init__(self, status_code=200, body=None, json_error=None, text=None, headers=None):
         self.status_code = status_code
         self._body = body
         self._json_error = json_error
+        self.headers = headers or {}
         self.text = text if text is not None else (json.dumps(body) if body is not None else "")
 
     def json(self):
@@ -61,6 +62,27 @@ def fake_post(monkeypatch):
     rec.calls = []
     monkeypatch.setattr(llm.requests, "post", rec)
     return rec
+
+
+@pytest.fixture
+def seq_post(monkeypatch):
+    """Replace requests.post with a sequence: each call pops the next response or exception."""
+
+    class Sequence:
+        def __init__(self):
+            self.items: list = []
+            self.calls: list[dict] = []
+
+        def __call__(self, url, **kwargs):
+            self.calls.append({"url": url, **kwargs})
+            item = self.items.pop(0)
+            if isinstance(item, BaseException):
+                raise item
+            return item
+
+    seq = Sequence()
+    monkeypatch.setattr(llm.requests, "post", seq)
+    return seq
 
 
 def make_chunk(text, url="https://news.example/a", title="Title", chunk_index=0):
@@ -128,6 +150,109 @@ def test_complete_passes_timeout(fake_post):
     complete(MESSAGES, BASE_URL, "model-x", API_KEY, timeout=7)
 
     assert fake_post.calls[0]["timeout"] == 7
+
+
+# --- complete(): retry on 429 / 502 / 503 -------------------------------------
+
+
+def test_429_then_200_returns_text_after_one_sleep(seq_post):
+    sleeps: list[float] = []
+    seq_post.items = [FakeResponse(429, text="busy"), FakeResponse(200, ok_body("Done."))]
+
+    result = complete(MESSAGES, BASE_URL, "model-x", API_KEY, sleep=sleeps.append)
+
+    assert result == "Done."
+    assert len(seq_post.calls) == 2
+    assert sleeps == [2]
+
+
+def test_429_three_times_with_two_retries_raises_after_two_sleeps(seq_post):
+    sleeps: list[float] = []
+    seq_post.items = [FakeResponse(429), FakeResponse(429), FakeResponse(429)]
+
+    with pytest.raises(LLMError, match="HTTP 429"):
+        complete(MESSAGES, BASE_URL, "model-x", API_KEY, max_retries=2, sleep=sleeps.append)
+
+    assert len(seq_post.calls) == 3
+    assert sleeps == [2, 4]
+
+
+def test_retry_after_header_seconds_is_used(seq_post):
+    sleeps: list[float] = []
+    seq_post.items = [
+        FakeResponse(429, headers={"Retry-After": "3"}),
+        FakeResponse(200, ok_body("Done.")),
+    ]
+
+    complete(MESSAGES, BASE_URL, "model-x", API_KEY, sleep=sleeps.append)
+
+    assert sleeps == [3]
+
+
+def test_retry_after_header_is_capped_at_max_wait(seq_post):
+    sleeps: list[float] = []
+    seq_post.items = [
+        FakeResponse(429, headers={"Retry-After": "100"}),
+        FakeResponse(200, ok_body("Done.")),
+    ]
+
+    complete(MESSAGES, BASE_URL, "model-x", API_KEY, sleep=sleeps.append)
+
+    assert sleeps == [llm.MAX_RETRY_WAIT_S] == [10]
+
+
+def test_unparseable_retry_after_uses_backoff(seq_post):
+    sleeps: list[float] = []
+    seq_post.items = [
+        FakeResponse(503, headers={"Retry-After": "Wed, 21 Oct 2026 07:28:00 GMT"}),
+        FakeResponse(200, ok_body("Done.")),
+    ]
+
+    complete(MESSAGES, BASE_URL, "model-x", API_KEY, sleep=sleeps.append)
+
+    assert sleeps == [2]
+
+
+@pytest.mark.parametrize("status", [502, 503])
+def test_502_and_503_are_retried(seq_post, status):
+    sleeps: list[float] = []
+    seq_post.items = [FakeResponse(status), FakeResponse(200, ok_body("Done."))]
+
+    assert complete(MESSAGES, BASE_URL, "model-x", API_KEY, sleep=sleeps.append) == "Done."
+    assert sleeps == [2]
+
+
+def test_500_is_not_retried(seq_post):
+    sleeps: list[float] = []
+    seq_post.items = [FakeResponse(500, text="boom"), FakeResponse(200, ok_body("Done."))]
+
+    with pytest.raises(LLMError, match="HTTP 500"):
+        complete(MESSAGES, BASE_URL, "model-x", API_KEY, sleep=sleeps.append)
+
+    assert len(seq_post.calls) == 1
+    assert sleeps == []
+
+
+def test_network_exception_is_not_retried(seq_post):
+    sleeps: list[float] = []
+    seq_post.items = [requests.ConnectionError("refused"), FakeResponse(200, ok_body("Done."))]
+
+    with pytest.raises(LLMError):
+        complete(MESSAGES, BASE_URL, "model-x", API_KEY, sleep=sleeps.append)
+
+    assert len(seq_post.calls) == 1
+    assert sleeps == []
+
+
+def test_max_retries_zero_does_not_retry(seq_post):
+    sleeps: list[float] = []
+    seq_post.items = [FakeResponse(429), FakeResponse(200, ok_body("Done."))]
+
+    with pytest.raises(LLMError, match="HTTP 429"):
+        complete(MESSAGES, BASE_URL, "model-x", API_KEY, max_retries=0, sleep=sleeps.append)
+
+    assert len(seq_post.calls) == 1
+    assert sleeps == []
 
 
 # --- complete(): errors ------------------------------------------------------

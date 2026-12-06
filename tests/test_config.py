@@ -28,8 +28,31 @@ def test_defaults_when_env_cleared(clean_env: pytest.MonkeyPatch) -> None:
     assert settings.chunk_overlap == 200
     assert settings.top_k == 5
     assert settings.llm_base_url == "https://openrouter.ai/api/v1"
-    assert settings.llm_model == "meta-llama/llama-3.3-70b-instruct:free"
+    assert settings.llm_model == "google/gemma-4-26b-a4b-it:free"
+    assert settings.llm_fallback_models == ("google/gemma-4-31b-it:free",)
+    assert settings.llm_max_retries == 2
     assert settings.llm_api_key == ""
+
+
+def test_fallback_models_default_when_unset(clean_env: pytest.MonkeyPatch) -> None:
+    assert get_settings().llm_fallback_models == ("google/gemma-4-31b-it:free",)
+
+
+def test_fallback_models_parsed_from_comma_list(clean_env: pytest.MonkeyPatch) -> None:
+    clean_env.setenv("LLM_FALLBACK_MODELS", "a, b,,c")
+    assert get_settings().llm_fallback_models == ("a", "b", "c")
+
+
+def test_empty_fallback_models_env_means_no_fallback(clean_env: pytest.MonkeyPatch) -> None:
+    clean_env.setenv("LLM_FALLBACK_MODELS", "")
+    assert get_settings().llm_fallback_models == ()
+
+
+def test_llm_max_retries_int_override(clean_env: pytest.MonkeyPatch) -> None:
+    clean_env.setenv("LLM_MAX_RETRIES", "5")
+    settings = get_settings()
+    assert settings.llm_max_retries == 5
+    assert isinstance(settings.llm_max_retries, int)
 
 
 def test_top_k_int_override(clean_env: pytest.MonkeyPatch) -> None:

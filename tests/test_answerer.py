@@ -3,6 +3,7 @@
 from dataclasses import replace
 
 from newsrag.config import Settings
+from newsrag.generate import answerer
 from newsrag.generate.answerer import NO_CONTEXT_TEXT, answer
 from newsrag.generate.llm import LLMError
 from newsrag.models import RetrievedChunk
@@ -184,7 +185,8 @@ def test_llm_error_falls_back_to_extractive_without_raising() -> None:
     llm = FailingLLM()
     chunks = [make_hit("a1", "Election results were announced on Sunday.")]
     result = answer("election results", chunks, keyed_settings(), llm_fn=llm)
-    assert llm.calls == 1
+    # primary and the default fallback model are both tried before extractive
+    assert llm.calls == 2
     assert result.mode == "extractive"
     assert "[1]" in result.text
     assert [s.index for s in result.sources] == [1]
@@ -252,3 +254,92 @@ def test_all_sources_kept_when_answer_cites_none() -> None:
     settings = replace(Settings(), llm_api_key="k")
     result = answer("alpha", chunks, settings, llm_fn=lambda *a: "Alpha happened.")
     assert [s.index for s in result.sources] == [1, 2]
+
+
+# --- model fallback chain ----------------------------------------------------------
+
+PRIMARY = "primary/model:free"
+FALLBACK = "fallback/model:free"
+
+
+class ModelLLM:
+    """Fake llm_fn keyed by model: raises LLMError for models in `failing`, else replies."""
+
+    def __init__(self, failing: set[str] | None = None, reply: str = "Alpha happened [1].") -> None:
+        self.failing = failing or set()
+        self.reply = reply
+        self.models: list[str] = []
+
+    def __call__(self, messages, base_url, model, api_key) -> str:
+        self.models.append(model)
+        if model in self.failing:
+            raise LLMError(f"LLM request returned HTTP 429 for {model}")
+        return self.reply
+
+
+def _fallback_settings(fallbacks: tuple[str, ...]) -> Settings:
+    return replace(
+        Settings(), llm_api_key="k", llm_model=PRIMARY, llm_fallback_models=fallbacks
+    )
+
+
+def test_primary_fails_fallback_succeeds_returns_llm_mode() -> None:
+    llm = ModelLLM(failing={PRIMARY})
+    chunks = [_chunk("https://x.example/a", "Alpha text.")]
+    result = answer("alpha", chunks, _fallback_settings((FALLBACK,)), llm_fn=llm)
+    assert result.mode == "llm"
+    assert llm.models == [PRIMARY, FALLBACK]
+
+
+def test_all_models_fail_returns_extractive_mode() -> None:
+    llm = ModelLLM(failing={PRIMARY, FALLBACK})
+    chunks = [_chunk("https://x.example/a", "Alpha text.")]
+    result = answer("alpha", chunks, _fallback_settings((FALLBACK,)), llm_fn=llm)
+    assert result.mode == "extractive"
+    assert llm.models == [PRIMARY, FALLBACK]
+
+
+def test_no_fallbacks_and_primary_fails_gives_extractive_with_one_call() -> None:
+    llm = ModelLLM(failing={PRIMARY})
+    chunks = [_chunk("https://x.example/a", "Alpha text.")]
+    result = answer("alpha", chunks, _fallback_settings(()), llm_fn=llm)
+    assert result.mode == "extractive"
+    assert llm.models == [PRIMARY]
+
+
+def test_duplicate_fallback_equal_to_primary_is_not_called_twice() -> None:
+    llm = ModelLLM(failing={PRIMARY})
+    chunks = [_chunk("https://x.example/a", "Alpha text.")]
+    result = answer("alpha", chunks, _fallback_settings((PRIMARY,)), llm_fn=llm)
+    assert result.mode == "extractive"
+    assert llm.models == [PRIMARY]
+
+
+def test_empty_primary_reply_moves_to_fallback() -> None:
+    replies = {PRIMARY: "   ", FALLBACK: "Alpha happened [1]."}
+    models: list[str] = []
+
+    def llm(messages, base_url, model, api_key) -> str:
+        models.append(model)
+        return replies[model]
+
+    chunks = [_chunk("https://x.example/a", "Alpha text.")]
+    result = answer("alpha", chunks, _fallback_settings((FALLBACK,)), llm_fn=llm)
+    assert result.mode == "llm"
+    assert result.text == "Alpha happened [1]."
+    assert models == [PRIMARY, FALLBACK]
+
+
+def test_default_call_passes_settings_max_retries(monkeypatch) -> None:
+    seen: dict = {}
+
+    def fake_complete(messages, base_url, model, api_key, **kwargs) -> str:
+        seen.update(kwargs)
+        return "Alpha happened [1]."
+
+    monkeypatch.setattr(answerer, "complete", fake_complete)
+    chunks = [_chunk("https://x.example/a", "Alpha text.")]
+    settings = replace(_fallback_settings(()), llm_max_retries=4)
+    result = answer("alpha", chunks, settings)
+    assert result.mode == "llm"
+    assert seen == {"max_retries": 4}
