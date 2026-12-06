@@ -23,3 +23,17 @@ class Chunk:
     published: str
     source: str
     chunk_index: int
+
+
+@dataclass(frozen=True)
+class RetrievedChunk:
+    """One retrieval hit: a stored chunk plus its similarity score."""
+
+    id: str
+    text: str
+    url: str
+    title: str
+    published: str
+    source: str
+    chunk_index: int
+    score: float  # 1 - cosine distance; higher is better
