@@ -34,6 +34,8 @@ def upsert_chunks(collection: Any, chunks: list[Chunk], batch_size: int = 64) ->
         return 0
     if batch_size < 1:
         raise ValueError("batch_size must be >= 1")
+    # Chroma rejects duplicate IDs in one call; keep the last chunk per ID
+    chunks = list({c.id: c for c in chunks}.values())
     for start in range(0, len(chunks), batch_size):
         batch = chunks[start : start + batch_size]
         collection.upsert(
