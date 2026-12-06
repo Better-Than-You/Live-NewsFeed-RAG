@@ -1,7 +1,8 @@
 .git
 .claude
 vector_db
-eval
+eval/results
+eval/dataset.jsonl
 tests
 docs
 __pycache__
