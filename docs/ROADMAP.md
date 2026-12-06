@@ -2,12 +2,13 @@
 
 Status: `[ ]` todo, `[~]` doing, `[x]` done. Orchestrator updates this file. Current step is marked.
 
-## Step 0 — Scaffold (CURRENT)
+## Step 0 — Scaffold
 - [x] AGENTS.md, docs/, `.claude/agents/`
-- [ ] Package skeleton, pyproject/requirements, .gitignore, pytest config
-- [ ] Commit scaffold
+- [-] Package skeleton, pyproject, pytest config: SKIPPED for now (user choice)
+- [x] Commit scaffold
 
-## Step 1 — Fix and modularize ingest + index
+## Step 1 — Fix and modularize ingest + index (CURRENT: ingest only, simple demo)
+- [~] `src/newsrag/models.py` (Article) + `src/newsrag/ingest.py` (read feeds, scrape, dedupe, save JSONL). Demo-size on purpose.
 - [ ] `config.py`, `models.py`
 - [ ] `ingest/`: read all feeds from `data/feeds.txt`, scrape, return `Article` (keep metadata)
 - [ ] `index/`: chunk per article, embed, upsert to Chroma with stable IDs + metadata

@@ -15,6 +15,7 @@ eval runs fixed Q&A set through retrieve (and generate) and reports metrics
 src/newsrag/
   config.py        settings from env (paths, model names, chunk size, feeds file)
   models.py        dataclasses: Article, Chunk, RetrievedChunk, Answer
+  ingest.py        (starts as ONE small module; split into ingest/ later)
   ingest/          feeds.py (read RSS), scraper.py (full text), dedupe.py, pipeline.py
   index/           chunker.py, embedder.py, store.py (Chroma wrapper), pipeline.py
   retrieve/        retriever.py (vector), filters.py, hybrid.py / rerank.py (upgrade)
