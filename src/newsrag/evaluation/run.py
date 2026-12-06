@@ -120,7 +120,13 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--chunk-size", type=int, default=settings.chunk_size)
     parser.add_argument("--chunk-overlap", type=int, default=settings.chunk_overlap)
     parser.add_argument("--model", default=settings.embed_model, help="Embedding model name")
-    parser.add_argument("--retriever", choices=sorted(RETRIEVERS), default="vector")
+    parser.add_argument(
+        "--retriever",
+        nargs="+",
+        choices=sorted(RETRIEVERS),
+        default=["vector"],
+        help="One or more retrievers to evaluate against the same index",
+    )
     parser.add_argument("--db", default=None, help="Chroma directory (default: new temp dir)")
     parser.add_argument("--fetch-n", type=int, default=30, help="Chunks fetched per question")
     parser.add_argument("--out", default=None, help="Write full result JSON to this path")
@@ -137,7 +143,7 @@ def _metrics_row(label: str, summary: dict, args: argparse.Namespace) -> str:
 
 
 def main() -> None:
-    """Build the index, run the evaluation, and print a markdown row plus failed questions."""
+    """Build the index once, run each requested retriever, and print markdown rows and failed questions."""
     args = _parse_args()
     db_path = args.db or tempfile.mkdtemp()
 
@@ -148,32 +154,42 @@ def main() -> None:
     elapsed = time.perf_counter() - start
     print(f"Indexed {collection.count()} chunks in {elapsed:.1f}s (db: {db_path})")
 
-    result = run_eval(
-        args.dataset, collection, retriever_name=args.retriever, fetch_n=args.fetch_n
-    )
-
     print("| retriever | chunk_size | overlap | n | Hit@1 | Hit@3 | Hit@5 | MRR |")
     print("|---|---|---|---|---|---|---|---|")
-    print(_metrics_row(args.retriever, result["summary"], args))
-    for kind in sorted(result["by_kind"]):
-        print(_metrics_row(f"{args.retriever} [{kind}]", result["by_kind"][kind], args))
 
-    failed = [q for q in result["per_question"] if q["rank_of_first_relevant"] is None]
-    if failed:
-        print("Failed questions (no relevant URL in fetched ranking):")
-        for q in failed[:10]:
-            print(f"{q['id']} [{q['kind']}] {q['question']}")
+    results: dict[str, dict] = {}
+    for name in args.retriever:
+        start = time.perf_counter()
+        result = run_eval(
+            args.dataset, collection, retriever_name=name, fetch_n=args.fetch_n
+        )
+        elapsed = time.perf_counter() - start
+        results[name] = result
+
+        print(_metrics_row(name, result["summary"], args))
+        for kind in sorted(result["by_kind"]):
+            print(_metrics_row(f"{name} [{kind}]", result["by_kind"][kind], args))
+        print(f"# {name}: {elapsed:.1f}s for {len(result['per_question'])} questions")
+
+        failed = [q for q in result["per_question"] if q["rank_of_first_relevant"] is None]
+        if failed:
+            print(f"Failed questions for {name} (no relevant URL in fetched ranking):")
+            for q in failed[:10]:
+                print(f"{q['id']} [{q['kind']}] {q['question']}")
 
     if args.out:
-        result["config"] = {
-            "retriever": args.retriever,
-            "chunk_size": args.chunk_size,
-            "chunk_overlap": args.chunk_overlap,
-            "model": args.model,
-            "fetch_n": args.fetch_n,
+        payload = {
+            "config": {
+                "retrievers": args.retriever,
+                "chunk_size": args.chunk_size,
+                "chunk_overlap": args.chunk_overlap,
+                "model": args.model,
+                "fetch_n": args.fetch_n,
+            },
+            "results": results,
         }
         with open(args.out, "w", encoding="utf-8") as f:
-            json.dump(result, f, ensure_ascii=False, indent=2)
+            json.dump(payload, f, ensure_ascii=False, indent=2)
 
 
 if __name__ == "__main__":
