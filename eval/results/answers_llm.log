@@ -1,0 +1,41 @@
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 2841.48it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Indexed 5249 chunks (db: /tmp/claude-0/s/308102320845/scratchpad/latdb)
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 3299.26it/s]
+[1/30] 966 ms retrieval, 3077 ms generation, mode=llm
+[2/30] 1097 ms retrieval, 3749 ms generation, mode=llm
+[3/30] 1170 ms retrieval, 2536 ms generation, mode=llm
+[4/30] 1076 ms retrieval, 1224 ms generation, mode=llm
+[5/30] 843 ms retrieval, 3529 ms generation, mode=llm
+[6/30] 1029 ms retrieval, 4383 ms generation, mode=llm
+[7/30] 1113 ms retrieval, 2475 ms generation, mode=llm
+[8/30] 1023 ms retrieval, 7650 ms generation, mode=extractive
+[9/30] 898 ms retrieval, 2902 ms generation, mode=llm
+[10/30] 1008 ms retrieval, 2909 ms generation, mode=llm
+[11/30] 1071 ms retrieval, 5031 ms generation, mode=llm
+[12/30] 1027 ms retrieval, 5751 ms generation, mode=llm
+[13/30] 1058 ms retrieval, 2727 ms generation, mode=llm
+[14/30] 1055 ms retrieval, 4361 ms generation, mode=llm
+[15/30] 1053 ms retrieval, 1927 ms generation, mode=llm
+[16/30] 887 ms retrieval, 2060 ms generation, mode=llm
+[17/30] 972 ms retrieval, 1352 ms generation, mode=llm
+[18/30] 1141 ms retrieval, 3431 ms generation, mode=llm
+[19/30] 1066 ms retrieval, 2989 ms generation, mode=llm
+[20/30] 951 ms retrieval, 2466 ms generation, mode=llm
+[21/30] 813 ms retrieval, 1392 ms generation, mode=llm
+[22/30] 1411 ms retrieval, 1405 ms generation, mode=llm
+[23/30] 1372 ms retrieval, 4066 ms generation, mode=llm
+[24/30] 941 ms retrieval, 3558 ms generation, mode=llm
+[25/30] 1040 ms retrieval, 4404 ms generation, mode=llm
+[26/30] 901 ms retrieval, 19325 ms generation, mode=llm
+[27/30] 843 ms retrieval, 4086 ms generation, mode=llm
+[28/30] 820 ms retrieval, 3691 ms generation, mode=llm
+[29/30] 893 ms retrieval, 2542 ms generation, mode=llm
+[30/30] 874 ms retrieval, 8508 ms generation, mode=extractive
+
+| stage (ms) | n | p50 | p95 | mean | max |
+|---|---|---|---|---|---|
+| retrieval | 30 | 1025.4 | 1281.1 | 1013.8 | 1411.2 |
+| generation | 30 | 3254.1 | 8122.3 | 3983.5 | 19325.2 |
+| total | 30 | 4213.3 | 9063.4 | 4997.3 | 20225.7 |
+modes: extractive=2, llm=28
