@@ -220,3 +220,13 @@ def test_api_key_not_in_offline_answer_text() -> None:
     chunks = [make_hit("a1", "Election results were announced on Sunday.")]
     result = answer("election results", chunks, no_key_settings())
     assert API_KEY not in result.text
+
+
+def test_empty_llm_text_falls_back_to_extractive() -> None:
+    chunk = RetrievedChunk(
+        id="a-0", text="The central bank raised rates on Monday.", url="https://x.example/a",
+        title="Rates", published="2026-12-01", source="x.example", chunk_index=0, score=0.9,
+    )
+    settings = replace(Settings(), llm_api_key="k")
+    result = answer("central bank rates", [chunk], settings, llm_fn=lambda *a: "   ")
+    assert result.mode == "extractive"

@@ -33,6 +33,8 @@ def answer(
         messages = build_messages(question, chunks)
         try:
             text = call(messages, settings.llm_base_url, settings.llm_model, settings.llm_api_key)
+            if not text or not text.strip():
+                raise LLMError("empty answer")
             return Answer(text, sources, "llm")
         except LLMError:
             # Network or API failure: degrade to the offline path instead of raising
