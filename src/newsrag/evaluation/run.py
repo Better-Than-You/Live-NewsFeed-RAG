@@ -70,7 +70,7 @@ def run_eval(
     retriever_name: str = "vector",
     fetch_n: int = 30,
 ) -> dict:
-    """Run the named retriever for every dataset question and return summary and per-question results."""
+    """Run the named retriever for every dataset question and return summary, per-kind summaries and per-question results."""
     retriever = RETRIEVERS[retriever_name]
     per_question: list[dict] = []
     for row in _load_dataset(dataset_path):
@@ -85,11 +85,19 @@ def run_eval(
             {
                 "id": row["id"],
                 "question": row["question"],
+                "kind": row.get("kind", "unknown"),
                 "rank_of_first_relevant": rank_of_first,
                 **metrics,
             }
         )
-    return {"summary": summarize(per_question), "per_question": per_question}
+    by_kind_rows: dict[str, list[dict]] = {}
+    for q in per_question:
+        by_kind_rows.setdefault(q["kind"], []).append(q)
+    return {
+        "summary": summarize(per_question),
+        "by_kind": {kind: summarize(rows) for kind, rows in by_kind_rows.items()},
+        "per_question": per_question,
+    }
 
 
 def _parse_args() -> argparse.Namespace:
@@ -103,8 +111,18 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--model", default=settings.embed_model, help="Embedding model name")
     parser.add_argument("--retriever", choices=sorted(RETRIEVERS), default="vector")
     parser.add_argument("--db", default=None, help="Chroma directory (default: new temp dir)")
+    parser.add_argument("--fetch-n", type=int, default=30, help="Chunks fetched per question")
     parser.add_argument("--out", default=None, help="Write full result JSON to this path")
     return parser.parse_args()
+
+
+def _metrics_row(label: str, summary: dict, args: argparse.Namespace) -> str:
+    """Format one markdown table row for a summary under the given retriever label."""
+    return (
+        f"| {label} | {args.chunk_size} | {args.chunk_overlap} | {summary['n']} "
+        f"| {summary['hit@1']:.3f} | {summary['hit@3']:.3f} "
+        f"| {summary['hit@5']:.3f} | {summary['mrr']:.3f} |"
+    )
 
 
 def main() -> None:
@@ -119,24 +137,30 @@ def main() -> None:
     elapsed = time.perf_counter() - start
     print(f"Indexed {collection.count()} chunks in {elapsed:.1f}s (db: {db_path})")
 
-    result = run_eval(args.dataset, collection, retriever_name=args.retriever)
-    summary = result["summary"]
+    result = run_eval(
+        args.dataset, collection, retriever_name=args.retriever, fetch_n=args.fetch_n
+    )
 
     print("| retriever | chunk_size | overlap | n | Hit@1 | Hit@3 | Hit@5 | MRR |")
     print("|---|---|---|---|---|---|---|---|")
-    print(
-        f"| {args.retriever} | {args.chunk_size} | {args.chunk_overlap} | {summary['n']} "
-        f"| {summary['hit@1']:.3f} | {summary['hit@3']:.3f} "
-        f"| {summary['hit@5']:.3f} | {summary['mrr']:.3f} |"
-    )
+    print(_metrics_row(args.retriever, result["summary"], args))
+    for kind in sorted(result["by_kind"]):
+        print(_metrics_row(f"{args.retriever} [{kind}]", result["by_kind"][kind], args))
 
     failed = [q for q in result["per_question"] if q["rank_of_first_relevant"] is None]
     if failed:
         print("Failed questions (no relevant URL in fetched ranking):")
         for q in failed[:10]:
-            print(f"{q['id']} {q['question']}")
+            print(f"{q['id']} [{q['kind']}] {q['question']}")
 
     if args.out:
+        result["config"] = {
+            "retriever": args.retriever,
+            "chunk_size": args.chunk_size,
+            "chunk_overlap": args.chunk_overlap,
+            "model": args.model,
+            "fetch_n": args.fetch_n,
+        }
         with open(args.out, "w", encoding="utf-8") as f:
             json.dump(result, f, ensure_ascii=False, indent=2)
 

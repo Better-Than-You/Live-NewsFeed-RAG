@@ -124,7 +124,7 @@ def test_run_eval_result_shape(tmp_path, indexed_collection) -> None:
     )
     result = run_eval(path, indexed_collection, fetch_n=10)
 
-    assert set(result) == {"summary", "per_question"}
+    assert set(result) == {"summary", "per_question", "by_kind"}
     assert result["summary"]["n"] == 2
     assert [q["id"] for q in result["per_question"]] == ["q1", "q2"]
     for q in result["per_question"]:
@@ -250,3 +250,23 @@ def test_unknown_retriever_name_raises_key_error(tmp_path) -> None:
 
 def test_default_registry_contains_vector() -> None:
     assert "vector" in run_mod.RETRIEVERS
+
+
+def test_by_kind_groups_questions_and_defaults_unknown(tmp_path, fake_retriever) -> None:
+    fake_retriever["hits"] = [make_hit("c1", URL_A), make_hit("c2", URL_B)]
+    path = write_dataset(
+        tmp_path / "ds.jsonl",
+        [
+            {"id": 1, "question": "a", "relevant_urls": [URL_A], "kind": "detail"},
+            {"id": 2, "question": "b", "relevant_urls": [URL_B], "kind": "detail"},
+            {"id": 3, "question": "c", "relevant_urls": [URL_C], "kind": "keyword"},
+            {"id": 4, "question": "d", "relevant_urls": [URL_A]},
+        ],
+    )
+    result = run_eval(path, None, retriever_name="fake", fetch_n=5)
+    by_kind = result["by_kind"]
+    assert set(by_kind) == {"detail", "keyword", "unknown"}
+    assert by_kind["detail"]["n"] == 2
+    assert by_kind["detail"]["mrr"] == 0.75  # ranks 1 and 2
+    assert by_kind["keyword"]["hit@5"] == 0.0
+    assert by_kind["unknown"]["n"] == 1
