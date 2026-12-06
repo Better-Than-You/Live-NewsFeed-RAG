@@ -12,6 +12,7 @@ from newsrag.models import Chunk, RetrievedChunk
 from newsrag.retrieve.hybrid import (
     BM25Index,
     _bm25_ranking,
+    bm25_retrieve,
     build_bm25_index,
     hybrid_retrieve,
     tokenize,
@@ -331,14 +332,14 @@ def test_bm25_side_applies_source_filter_independently(collection) -> None:
     populate_filters(collection)
     index = build_bm25_index(collection)
     ranked = _bm25_ranking(index, "zeppelin", source=CBC, since_ts=None, n_candidates=10)
-    assert {c.id for c in ranked} == {"z-cbc-new", "z-cbc-old"}
+    assert {c.id for c, _ in ranked} == {"z-cbc-new", "z-cbc-old"}
 
 
 def test_bm25_side_applies_since_ts_filter_independently(collection) -> None:
     populate_filters(collection)
     index = build_bm25_index(collection)
     ranked = _bm25_ranking(index, "zeppelin", source=None, since_ts=cutoff(), n_candidates=10)
-    assert {c.id for c in ranked} == {"z-cbc-new", "z-bbc-new"}
+    assert {c.id for c, _ in ranked} == {"z-cbc-new", "z-bbc-new"}
 
 
 def test_source_and_since_filters_combined_on_keyword(collection) -> None:
@@ -414,3 +415,68 @@ def test_vector_only_scores_follow_reciprocal_rank(collection) -> None:
 
 def test_tokenize_keeps_accented_letters() -> None:
     assert tokenize("Montréal café") == ["montréal", "café"]
+
+
+# --- bm25_retrieve: keyword-only retrieval -------------------------------------
+
+
+def test_bm25_retrieve_rare_keyword_chunk_ranks_first(collection) -> None:
+    populate_basic(collection)
+    index = build_bm25_index(collection)
+    hits = bm25_retrieve(index, "zeppelin", k=5)
+    assert [h.id for h in hits] == ["z-airship"]
+
+
+def test_bm25_retrieve_scores_positive_floats_descending(collection) -> None:
+    populate_filters(collection)
+    index = build_bm25_index(collection)
+    hits = bm25_retrieve(index, "zeppelin museum archive", k=10)
+    assert len(hits) >= 2
+    scores = [h.score for h in hits]
+    assert all(isinstance(s, float) and s > 0 for s in scores)
+    assert scores == sorted(scores, reverse=True)
+
+
+def test_bm25_retrieve_respects_k(collection) -> None:
+    populate_filters(collection)
+    index = build_bm25_index(collection)
+    hits = bm25_retrieve(index, "zeppelin", k=2)
+    assert len(hits) == 2
+    assert all(h.id.startswith("z-") for h in hits)
+
+
+def test_bm25_retrieve_source_filter(collection) -> None:
+    populate_filters(collection)
+    index = build_bm25_index(collection)
+    hits = bm25_retrieve(index, "zeppelin", k=10, source=CBC)
+    assert {h.id for h in hits} == {"z-cbc-new", "z-cbc-old"}
+    assert all(h.source == CBC for h in hits)
+
+
+def test_bm25_retrieve_since_ts_filter(collection) -> None:
+    populate_filters(collection)
+    index = build_bm25_index(collection)
+    hits = bm25_retrieve(index, "zeppelin", k=10, since_ts=cutoff())
+    assert {h.id for h in hits} == {"z-cbc-new", "z-bbc-new"}
+
+
+@pytest.mark.parametrize("query", ["", "   \t\n", None])
+def test_bm25_retrieve_blank_query_returns_empty(collection, query) -> None:
+    populate_basic(collection)
+    index = build_bm25_index(collection)
+    assert bm25_retrieve(index, query, k=5) == []  # type: ignore[arg-type]
+
+
+def test_bm25_retrieve_k_zero_returns_empty(collection) -> None:
+    populate_basic(collection)
+    index = build_bm25_index(collection)
+    assert bm25_retrieve(index, "zeppelin", k=0) == []
+
+
+def test_bm25_retrieve_zero_score_chunks_not_returned(collection) -> None:
+    populate_basic(collection)
+    index = build_bm25_index(collection)
+    # No chunk contains 'xylophone', so nothing scores above zero
+    assert bm25_retrieve(index, "xylophone", k=5) == []
+    # Only one chunk contains 'zeppelin'; the other four score zero and must be dropped
+    assert [h.id for h in bm25_retrieve(index, "zeppelin", k=50)] == ["z-airship"]

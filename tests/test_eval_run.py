@@ -252,6 +252,10 @@ def test_default_registry_contains_vector() -> None:
     assert "vector" in run_mod.RETRIEVERS
 
 
+def test_default_registry_contains_bm25() -> None:
+    assert "bm25" in run_mod.RETRIEVERS
+
+
 def test_by_kind_groups_questions_and_defaults_unknown(tmp_path, fake_retriever) -> None:
     fake_retriever["hits"] = [make_hit("c1", URL_A), make_hit("c2", URL_B)]
     path = write_dataset(

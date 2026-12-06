@@ -109,13 +109,13 @@ def test_empty_strategy_string_raises_value_error(collection) -> None:
 # --- guard clauses: blank query and k < 1 return [] without touching the collection ---
 
 
-@pytest.mark.parametrize("strategy", ["vector", "hybrid", "hybrid_rerank"])
+@pytest.mark.parametrize("strategy", ["vector", "bm25", "hybrid", "hybrid_rerank"])
 @pytest.mark.parametrize("query", ["", "   ", "\t\n"])
 def test_blank_query_returns_empty_without_touching_collection(strategy: str, query: str) -> None:
     assert search(SentinelCollection(), query, strategy=strategy, rerank_model=FakeReranker({})) == []
 
 
-@pytest.mark.parametrize("strategy", ["vector", "hybrid", "hybrid_rerank"])
+@pytest.mark.parametrize("strategy", ["vector", "bm25", "hybrid", "hybrid_rerank"])
 @pytest.mark.parametrize("k", [0, -1, -100])
 def test_k_below_one_returns_empty_without_touching_collection(strategy: str, k: int) -> None:
     assert (
@@ -127,7 +127,7 @@ def test_k_below_one_returns_empty_without_touching_collection(strategy: str, k:
 # --- empty collection ----------------------------------------------------------
 
 
-@pytest.mark.parametrize("strategy", ["vector", "hybrid", "hybrid_rerank"])
+@pytest.mark.parametrize("strategy", ["vector", "bm25", "hybrid", "hybrid_rerank"])
 def test_empty_collection_returns_empty_list(collection, strategy: str) -> None:
     assert search(collection, "election", strategy=strategy, rerank_model=FakeReranker({})) == []
 
@@ -152,6 +152,34 @@ def test_vector_strategy_source_filter(collection) -> None:
     populate(collection)
     hits = search(collection, "election storm", k=10, source=BBC, strategy="vector")
     assert ids_of(hits) == ["bbc-new"]
+
+
+# --- bm25 strategy -------------------------------------------------------------
+
+
+def test_bm25_strategy_keyword_match_ranks_first(collection) -> None:
+    populate(collection)
+    upsert_chunks(collection, [make_chunk("zep", "zeppelin crossed the sky", CBC, NEW_TS)])
+    hits = search(collection, "zeppelin", k=3, strategy="bm25")
+    assert ids_of(hits) == ["zep"]
+    assert all(isinstance(h, RetrievedChunk) for h in hits)
+    assert hits[0].score > 0
+
+
+def test_bm25_strategy_does_not_call_vector_retriever(collection, monkeypatch) -> None:
+    populate(collection)
+
+    def _fail(*args, **kwargs):
+        raise AssertionError("bm25 strategy must not call the vector retriever")
+
+    monkeypatch.setattr(search_module, "retrieve", _fail)
+    # "capital" appears in one chunk only; "storm" is in every chunk and would score <= 0
+    hits = search(collection, "capital", k=3, strategy="bm25")
+    assert ids_of(hits) == ["bbc-new"]
+
+
+def test_bm25_strategy_is_registered() -> None:
+    assert "bm25" in search_module.STRATEGIES
 
 
 # --- hybrid strategy -----------------------------------------------------------
