@@ -45,3 +45,6 @@ scripts/           ingest scheduling helpers
 |---|---|---|
 | 2026-12-06 | ChromaDB + all-MiniLM-L6-v2 | already prototyped, local, free |
 | 2026-12-06 | Core API first, UI thin | shows RAG usable in other systems |
+| 2026-12-06 | LLM via any OpenAI-compatible endpoint (default OpenRouter free model), key from env `LLM_API_KEY` | demo needs no paid key; provider swappable |
+| 2026-12-06 | Extractive offline fallback when no LLM key | demo and tests run anywhere |
+| 2026-12-06 | Eval corpus is a frozen snapshot (`eval/corpus.jsonl`), questions hand-written from it | reproducible metrics |

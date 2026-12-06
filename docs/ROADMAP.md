@@ -7,14 +7,14 @@ Status: `[ ]` todo, `[~]` doing, `[x]` done. Orchestrator updates this file. Cur
 - [-] Package skeleton, pyproject, pytest config: SKIPPED for now (user choice)
 - [x] Commit scaffold
 
-## Step 1 — Fix and modularize ingest + index (CURRENT: ingest only, simple demo)
-- [x] `src/newsrag/models.py` (Article) + `src/newsrag/ingest.py` (read feeds, scrape, dedupe, save JSONL). Demo-size on purpose.
-- [ ] `config.py`, `models.py`
-- [ ] `ingest/`: read all feeds from `data/feeds.txt`, scrape, return `Article` (keep metadata)
-- [ ] `index/`: chunk per article, embed, upsert to Chroma with stable IDs + metadata
-- [ ] Dedupe: skip URLs already indexed
-- [ ] Tests (mocked network)
-- [ ] Remove old `chunking.py`, `datagather/`, `feed.txt`, `data.json`
+## Step 1 — Index (CURRENT)
+- [x] Article model + simple ingest (`ingest.py`)
+- [ ] pytest config
+- [ ] `config.py` (settings from env)
+- [ ] `Chunk` model + `index/chunker.py` (stable IDs) + tests
+- [ ] `index/store.py` (Chroma wrapper, upsert) + tests
+- [ ] `index/pipeline.py` + CLI: JSONL -> Chroma, skip already-indexed URLs
+- [ ] Remove old prototype (`chunking.py`, `datagather/`, `feed.txt`, `data.json`, committed `vector_db/`)
 
 ## Step 2 — Retrieve + generate (core RAG loop)
 - [ ] `retrieve/retriever.py` with date/source filters
