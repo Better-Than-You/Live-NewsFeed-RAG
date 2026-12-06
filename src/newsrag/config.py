@@ -1,0 +1,40 @@
+"""Runtime settings loaded from environment variables."""
+
+import os
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Settings:
+    """Immutable application settings. Defaults apply when an env var is unset."""
+
+    feeds_path: str = "data/feeds.txt"
+    articles_path: str = "data/articles.jsonl"
+    chroma_path: str = "vector_db"
+    collection: str = "news_feed"
+    embed_model: str = "all-MiniLM-L6-v2"
+    chunk_size: int = 1000
+    chunk_overlap: int = 200
+    top_k: int = 5
+    llm_base_url: str = "https://openrouter.ai/api/v1"
+    llm_model: str = "meta-llama/llama-3.3-70b-instruct:free"
+    llm_api_key: str = ""
+
+
+def get_settings() -> Settings:
+    """Build Settings from the current environment (read at call time)."""
+    env = os.environ
+    d = Settings()  # single source of defaults
+    return Settings(
+        feeds_path=env.get("NEWSRAG_FEEDS_PATH", d.feeds_path),
+        articles_path=env.get("NEWSRAG_ARTICLES_PATH", d.articles_path),
+        chroma_path=env.get("NEWSRAG_CHROMA_PATH", d.chroma_path),
+        collection=env.get("NEWSRAG_COLLECTION", d.collection),
+        embed_model=env.get("NEWSRAG_EMBED_MODEL", d.embed_model),
+        chunk_size=int(env.get("NEWSRAG_CHUNK_SIZE", d.chunk_size)),
+        chunk_overlap=int(env.get("NEWSRAG_CHUNK_OVERLAP", d.chunk_overlap)),
+        top_k=int(env.get("NEWSRAG_TOP_K", d.top_k)),
+        llm_base_url=env.get("LLM_BASE_URL", d.llm_base_url),
+        llm_model=env.get("LLM_MODEL", d.llm_model),
+        llm_api_key=env.get("LLM_API_KEY") or env.get("OPENROUTER_API_KEY") or d.llm_api_key,
+    )
