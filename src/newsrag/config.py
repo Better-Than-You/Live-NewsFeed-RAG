@@ -21,10 +21,15 @@ class Settings:
     chunk_size: int = 1000
     chunk_overlap: int = 200
     top_k: int = 5
+    refresh_minutes: int = 60  # live refresh interval for the demo app; 0 disables
+    refresh_per_feed: int = 3  # entries read per feed on each refresh
     retriever: str = "hybrid_rerank"
     llm_base_url: str = "https://openrouter.ai/api/v1"
     llm_model: str = "google/gemma-4-26b-a4b-it:free"
-    llm_fallback_models: tuple[str, ...] = ("google/gemma-4-31b-it:free",)
+    llm_fallback_models: tuple[str, ...] = (
+        "nvidia/nemotron-3.5-super-vl:free",
+        "nvidia/nemotron-3.5-lightning:free",
+    )
     llm_max_retries: int = 2
     llm_api_key: str = ""
 
@@ -42,6 +47,8 @@ def get_settings() -> Settings:
         chunk_size=int(env.get("NEWSRAG_CHUNK_SIZE", d.chunk_size)),
         chunk_overlap=int(env.get("NEWSRAG_CHUNK_OVERLAP", d.chunk_overlap)),
         top_k=int(env.get("NEWSRAG_TOP_K", d.top_k)),
+        refresh_minutes=int(env.get("NEWSRAG_REFRESH_MINUTES", d.refresh_minutes)),
+        refresh_per_feed=int(env.get("NEWSRAG_REFRESH_PER_FEED", d.refresh_per_feed)),
         retriever=env.get("NEWSRAG_RETRIEVER", d.retriever),
         llm_base_url=env.get("LLM_BASE_URL", d.llm_base_url),
         llm_model=env.get("LLM_MODEL", d.llm_model),

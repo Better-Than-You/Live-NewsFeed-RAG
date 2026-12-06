@@ -27,15 +27,23 @@ def test_defaults_when_env_cleared(clean_env: pytest.MonkeyPatch) -> None:
     assert settings.chunk_size == 1000
     assert settings.chunk_overlap == 200
     assert settings.top_k == 5
+    assert settings.refresh_minutes == 60
+    assert settings.refresh_per_feed == 3
     assert settings.llm_base_url == "https://openrouter.ai/api/v1"
     assert settings.llm_model == "google/gemma-4-26b-a4b-it:free"
-    assert settings.llm_fallback_models == ("google/gemma-4-31b-it:free",)
+    assert settings.llm_fallback_models == (
+        "nvidia/nemotron-3.5-super-vl:free",
+        "nvidia/nemotron-3.5-lightning:free",
+    )
     assert settings.llm_max_retries == 2
     assert settings.llm_api_key == ""
 
 
 def test_fallback_models_default_when_unset(clean_env: pytest.MonkeyPatch) -> None:
-    assert get_settings().llm_fallback_models == ("google/gemma-4-31b-it:free",)
+    assert get_settings().llm_fallback_models == (
+        "nvidia/nemotron-3.5-super-vl:free",
+        "nvidia/nemotron-3.5-lightning:free",
+    )
 
 
 def test_fallback_models_parsed_from_comma_list(clean_env: pytest.MonkeyPatch) -> None:
@@ -91,3 +99,25 @@ def test_empty_llm_api_key_falls_back_to_openrouter(clean_env: pytest.MonkeyPatc
     clean_env.setenv("LLM_API_KEY", "")
     clean_env.setenv("OPENROUTER_API_KEY", "openrouter-key")
     assert get_settings().llm_api_key == "openrouter-key"
+
+
+def test_refresh_defaults(clean_env: pytest.MonkeyPatch) -> None:
+    settings = get_settings()
+    assert settings.refresh_minutes == 60
+    assert settings.refresh_per_feed == 3
+
+
+def test_refresh_int_overrides(clean_env: pytest.MonkeyPatch) -> None:
+    clean_env.setenv("NEWSRAG_REFRESH_MINUTES", "0")
+    clean_env.setenv("NEWSRAG_REFRESH_PER_FEED", "7")
+    settings = get_settings()
+    assert settings.refresh_minutes == 0
+    assert settings.refresh_per_feed == 7
+    assert isinstance(settings.refresh_minutes, int)
+    assert isinstance(settings.refresh_per_feed, int)
+
+
+def test_non_integer_refresh_minutes_raises(clean_env: pytest.MonkeyPatch) -> None:
+    clean_env.setenv("NEWSRAG_REFRESH_MINUTES", "hourly")
+    with pytest.raises(ValueError):
+        get_settings()
