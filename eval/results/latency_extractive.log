@@ -1,0 +1,105 @@
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 3304.95it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Indexed 5249 chunks (db: /tmp/claude-0/s/308102320845/scratchpad/latdb)
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 3023.93it/s]
+[1/94] 972 ms retrieval, 1 ms generation, mode=extractive
+[2/94] 998 ms retrieval, 0 ms generation, mode=extractive
+[3/94] 1105 ms retrieval, 0 ms generation, mode=extractive
+[4/94] 1052 ms retrieval, 1 ms generation, mode=extractive
+[5/94] 1144 ms retrieval, 0 ms generation, mode=extractive
+[6/94] 1873 ms retrieval, 1 ms generation, mode=extractive
+[7/94] 1943 ms retrieval, 1 ms generation, mode=extractive
+[8/94] 1178 ms retrieval, 1 ms generation, mode=extractive
+[9/94] 1065 ms retrieval, 0 ms generation, mode=extractive
+[10/94] 1056 ms retrieval, 0 ms generation, mode=extractive
+[11/94] 1124 ms retrieval, 0 ms generation, mode=extractive
+[12/94] 1192 ms retrieval, 1 ms generation, mode=extractive
+[13/94] 1218 ms retrieval, 1 ms generation, mode=extractive
+[14/94] 954 ms retrieval, 1 ms generation, mode=extractive
+[15/94] 1120 ms retrieval, 0 ms generation, mode=extractive
+[16/94] 1053 ms retrieval, 0 ms generation, mode=extractive
+[17/94] 933 ms retrieval, 0 ms generation, mode=extractive
+[18/94] 906 ms retrieval, 0 ms generation, mode=extractive
+[19/94] 835 ms retrieval, 0 ms generation, mode=extractive
+[20/94] 1020 ms retrieval, 1 ms generation, mode=extractive
+[21/94] 1004 ms retrieval, 1 ms generation, mode=extractive
+[22/94] 1018 ms retrieval, 1 ms generation, mode=extractive
+[23/94] 913 ms retrieval, 1 ms generation, mode=extractive
+[24/94] 1029 ms retrieval, 1 ms generation, mode=extractive
+[25/94] 977 ms retrieval, 1 ms generation, mode=extractive
+[26/94] 1033 ms retrieval, 1 ms generation, mode=extractive
+[27/94] 1208 ms retrieval, 0 ms generation, mode=extractive
+[28/94] 899 ms retrieval, 0 ms generation, mode=extractive
+[29/94] 967 ms retrieval, 0 ms generation, mode=extractive
+[30/94] 954 ms retrieval, 0 ms generation, mode=extractive
+[31/94] 962 ms retrieval, 1 ms generation, mode=extractive
+[32/94] 1081 ms retrieval, 0 ms generation, mode=extractive
+[33/94] 1035 ms retrieval, 0 ms generation, mode=extractive
+[34/94] 925 ms retrieval, 0 ms generation, mode=extractive
+[35/94] 937 ms retrieval, 1 ms generation, mode=extractive
+[36/94] 863 ms retrieval, 0 ms generation, mode=extractive
+[37/94] 946 ms retrieval, 1 ms generation, mode=extractive
+[38/94] 803 ms retrieval, 1 ms generation, mode=extractive
+[39/94] 1044 ms retrieval, 0 ms generation, mode=extractive
+[40/94] 902 ms retrieval, 0 ms generation, mode=extractive
+[41/94] 864 ms retrieval, 0 ms generation, mode=extractive
+[42/94] 855 ms retrieval, 0 ms generation, mode=extractive
+[43/94] 911 ms retrieval, 0 ms generation, mode=extractive
+[44/94] 903 ms retrieval, 0 ms generation, mode=extractive
+[45/94] 994 ms retrieval, 1 ms generation, mode=extractive
+[46/94] 848 ms retrieval, 1 ms generation, mode=extractive
+[47/94] 916 ms retrieval, 1 ms generation, mode=extractive
+[48/94] 911 ms retrieval, 1 ms generation, mode=extractive
+[49/94] 870 ms retrieval, 0 ms generation, mode=extractive
+[50/94] 781 ms retrieval, 1 ms generation, mode=extractive
+[51/94] 853 ms retrieval, 0 ms generation, mode=extractive
+[52/94] 932 ms retrieval, 0 ms generation, mode=extractive
+[53/94] 770 ms retrieval, 0 ms generation, mode=extractive
+[54/94] 802 ms retrieval, 1 ms generation, mode=extractive
+[55/94] 809 ms retrieval, 0 ms generation, mode=extractive
+[56/94] 884 ms retrieval, 1 ms generation, mode=extractive
+[57/94] 868 ms retrieval, 1 ms generation, mode=extractive
+[58/94] 960 ms retrieval, 0 ms generation, mode=extractive
+[59/94] 944 ms retrieval, 0 ms generation, mode=extractive
+[60/94] 1042 ms retrieval, 1 ms generation, mode=extractive
+[61/94] 986 ms retrieval, 1 ms generation, mode=extractive
+[62/94] 1145 ms retrieval, 0 ms generation, mode=extractive
+[63/94] 835 ms retrieval, 0 ms generation, mode=extractive
+[64/94] 897 ms retrieval, 1 ms generation, mode=extractive
+[65/94] 1195 ms retrieval, 0 ms generation, mode=extractive
+[66/94] 1110 ms retrieval, 1 ms generation, mode=extractive
+[67/94] 1133 ms retrieval, 1 ms generation, mode=extractive
+[68/94] 1226 ms retrieval, 0 ms generation, mode=extractive
+[69/94] 1122 ms retrieval, 1 ms generation, mode=extractive
+[70/94] 923 ms retrieval, 1 ms generation, mode=extractive
+[71/94] 1070 ms retrieval, 1 ms generation, mode=extractive
+[72/94] 906 ms retrieval, 0 ms generation, mode=extractive
+[73/94] 941 ms retrieval, 0 ms generation, mode=extractive
+[74/94] 1009 ms retrieval, 0 ms generation, mode=extractive
+[75/94] 973 ms retrieval, 0 ms generation, mode=extractive
+[76/94] 1599 ms retrieval, 1 ms generation, mode=extractive
+[77/94] 1126 ms retrieval, 0 ms generation, mode=extractive
+[78/94] 933 ms retrieval, 1 ms generation, mode=extractive
+[79/94] 827 ms retrieval, 0 ms generation, mode=extractive
+[80/94] 1052 ms retrieval, 0 ms generation, mode=extractive
+[81/94] 1263 ms retrieval, 1 ms generation, mode=extractive
+[82/94] 928 ms retrieval, 1 ms generation, mode=extractive
+[83/94] 1001 ms retrieval, 0 ms generation, mode=extractive
+[84/94] 735 ms retrieval, 0 ms generation, mode=extractive
+[85/94] 884 ms retrieval, 0 ms generation, mode=extractive
+[86/94] 1042 ms retrieval, 1 ms generation, mode=extractive
+[87/94] 1091 ms retrieval, 1 ms generation, mode=extractive
+[88/94] 1559 ms retrieval, 1 ms generation, mode=extractive
+[89/94] 918 ms retrieval, 0 ms generation, mode=extractive
+[90/94] 1005 ms retrieval, 0 ms generation, mode=extractive
+[91/94] 825 ms retrieval, 0 ms generation, mode=extractive
+[92/94] 881 ms retrieval, 0 ms generation, mode=extractive
+[93/94] 886 ms retrieval, 1 ms generation, mode=extractive
+[94/94] 885 ms retrieval, 0 ms generation, mode=extractive
+
+| stage (ms) | n | p50 | p95 | mean | max |
+|---|---|---|---|---|---|
+| retrieval | 94 | 964.3 | 1238.9 | 1009.3 | 1943.4 |
+| generation | 94 | 0.5 | 0.7 | 0.5 | 0.9 |
+| total | 94 | 964.8 | 1239.4 | 1009.8 | 1944.3 |
+modes: extractive=94
