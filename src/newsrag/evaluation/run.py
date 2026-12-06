@@ -12,6 +12,7 @@ from newsrag.evaluation.metrics import evaluate_question, summarize, unique_urls
 from newsrag.index.pipeline import index_articles, load_articles
 from newsrag.index.store import get_collection
 from newsrag.models import RetrievedChunk
+from newsrag.retrieve.hybrid import BM25Index, build_bm25_index, hybrid_retrieve
 from newsrag.retrieve.retriever import retrieve
 
 
@@ -20,8 +21,20 @@ def _vector_retriever(collection: Any, query: str, n: int) -> list[RetrievedChun
     return retrieve(collection, query, k=n)
 
 
+_BM25_CACHE: dict[int, BM25Index] = {}  # one BM25 index per collection object
+
+
+def _hybrid_retriever(collection: Any, query: str, n: int) -> list[RetrievedChunk]:
+    """Retrieve the top n chunks by fusing BM25 and vector rankings (RRF)."""
+    key = id(collection)
+    if key not in _BM25_CACHE:
+        _BM25_CACHE[key] = build_bm25_index(collection)
+    return hybrid_retrieve(collection, _BM25_CACHE[key], query, k=n)
+
+
 RETRIEVERS: dict[str, Callable[[Any, str, int], list[RetrievedChunk]]] = {
     "vector": _vector_retriever,
+    "hybrid": _hybrid_retriever,
 }
 
 
