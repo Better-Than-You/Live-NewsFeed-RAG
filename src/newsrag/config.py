@@ -4,6 +4,11 @@ import os
 from dataclasses import dataclass
 
 
+def _parse_model_list(raw: str) -> tuple[str, ...]:
+    """Split a comma-separated model list, strip whitespace, drop empty items."""
+    return tuple(item.strip() for item in raw.split(",") if item.strip())
+
+
 @dataclass(frozen=True)
 class Settings:
     """Immutable application settings. Defaults apply when an env var is unset."""
@@ -18,7 +23,9 @@ class Settings:
     top_k: int = 5
     retriever: str = "hybrid_rerank"
     llm_base_url: str = "https://openrouter.ai/api/v1"
-    llm_model: str = "meta-llama/llama-3.3-70b-instruct:free"
+    llm_model: str = "google/gemma-4-26b-a4b-it:free"
+    llm_fallback_models: tuple[str, ...] = ("google/gemma-4-31b-it:free",)
+    llm_max_retries: int = 2
     llm_api_key: str = ""
 
 
@@ -38,5 +45,12 @@ def get_settings() -> Settings:
         retriever=env.get("NEWSRAG_RETRIEVER", d.retriever),
         llm_base_url=env.get("LLM_BASE_URL", d.llm_base_url),
         llm_model=env.get("LLM_MODEL", d.llm_model),
+        # An env var set to "" means no fallback models, so test membership, not truthiness
+        llm_fallback_models=(
+            _parse_model_list(env["LLM_FALLBACK_MODELS"])
+            if "LLM_FALLBACK_MODELS" in env
+            else d.llm_fallback_models
+        ),
+        llm_max_retries=int(env.get("LLM_MAX_RETRIES", d.llm_max_retries)),
         llm_api_key=env.get("LLM_API_KEY") or env.get("OPENROUTER_API_KEY") or d.llm_api_key,
     )

@@ -1,6 +1,9 @@
 """Chat-completion client for an OpenAI-compatible endpoint, plus an offline extractive fallback."""
 
+import math
 import re
+import time
+from collections.abc import Callable
 
 import requests
 
@@ -9,6 +12,8 @@ from newsrag.models import RetrievedChunk
 
 NO_ANSWER = "I could not find that in the retrieved news."
 MAX_SENTENCES = 3
+RETRY_STATUSES = frozenset({429, 502, 503})  # transient upstream errors worth retrying
+MAX_RETRY_WAIT_S = 10.0
 
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
 _TOKEN = re.compile(r"[a-z0-9]+")
@@ -27,14 +32,36 @@ class LLMError(Exception):
     """Raised when the LLM call fails or returns no usable content."""
 
 
+def _retry_wait_s(resp: object, attempt: int) -> float:
+    """Seconds to wait before retry `attempt` (1-based): Retry-After if numeric, else 2 ** attempt; capped."""
+    headers = getattr(resp, "headers", None) or {}
+    raw = headers.get("Retry-After")
+    if raw is not None:
+        try:
+            seconds = float(raw)
+        except (TypeError, ValueError):
+            seconds = math.nan  # HTTP-date form is not parsed; use backoff instead
+        if math.isfinite(seconds) and seconds >= 0:
+            return min(seconds, MAX_RETRY_WAIT_S)
+    return min(float(2**attempt), MAX_RETRY_WAIT_S)
+
+
 def complete(
     messages: list[dict],
     base_url: str,
     model: str,
     api_key: str,
     timeout: int = 60,
+    max_retries: int = 2,
+    sleep: Callable[[float], None] = time.sleep,
 ) -> str:
-    """Call a chat-completions endpoint and return the stripped reply text."""
+    """Call a chat-completions endpoint and return the stripped reply text.
+
+    Retries up to `max_retries` times on HTTP 429/502/503, waiting for the
+    Retry-After header (capped at MAX_RETRY_WAIT_S) or 2 ** n seconds otherwise.
+    Network exceptions and other HTTP errors are raised without retry.
+    Errors never include the request URL, payload, or API key.
+    """
     url = f"{base_url.rstrip('/')}/chat/completions"
     headers = {
         "Authorization": f"Bearer {api_key}",
@@ -46,11 +73,19 @@ def complete(
         "temperature": 0.2,
         "max_tokens": 600,
     }
-    try:
-        resp = requests.post(url, headers=headers, json=payload, timeout=timeout)
-    except requests.RequestException as exc:
-        # Report only the exception type; the message may echo request details
-        raise LLMError(f"LLM request failed ({type(exc).__name__})") from None
+    attempt = 0
+    while True:
+        try:
+            resp = requests.post(url, headers=headers, json=payload, timeout=timeout)
+        except requests.RequestException as exc:
+            # Report only the exception type; the message may echo request details
+            raise LLMError(f"LLM request failed ({type(exc).__name__})") from None
+
+        if resp.status_code in RETRY_STATUSES and attempt < max_retries:
+            attempt += 1
+            sleep(_retry_wait_s(resp, attempt))
+            continue
+        break
 
     if not 200 <= resp.status_code < 300:
         raise LLMError(f"LLM request returned HTTP {resp.status_code}")
