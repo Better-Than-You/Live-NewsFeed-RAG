@@ -339,10 +339,10 @@ def test_default_call_passes_settings_max_retries(monkeypatch) -> None:
 
     monkeypatch.setattr(answerer, "complete", fake_complete)
     chunks = [_chunk("https://x.example/a", "Alpha text.")]
-    settings = replace(_fallback_settings(()), llm_max_retries=4)
+    settings = replace(_fallback_settings(()), llm_max_retries=4, llm_max_tokens=900)
     result = answer("alpha", chunks, settings)
     assert result.mode == "llm"
-    assert seen == {"max_retries": 4}
+    assert seen == {"max_retries": 4, "max_tokens": 900}
 
 
 def test_default_call_fails_fast_on_all_but_last_model(monkeypatch) -> None:

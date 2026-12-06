@@ -144,6 +144,58 @@ def test_complete_body_has_model_messages_temperature_max_tokens(fake_post):
     assert isinstance(body["max_tokens"], int) and body["max_tokens"] > 0
 
 
+def test_complete_default_max_tokens_is_1500(fake_post):
+    fake_post.response = FakeResponse(200, ok_body())
+
+    complete(MESSAGES, BASE_URL, "model-x", API_KEY)
+
+    assert fake_post.calls[0]["json"]["max_tokens"] == 1500
+
+
+def test_complete_sends_given_max_tokens_in_payload(fake_post):
+    fake_post.response = FakeResponse(200, ok_body())
+
+    complete(MESSAGES, BASE_URL, "model-x", API_KEY, max_tokens=2048)
+
+    assert fake_post.calls[0]["json"]["max_tokens"] == 2048
+
+
+def test_finish_reason_length_appends_ellipsis(fake_post):
+    body = ok_body("The council voted to approve the budget [1]")
+    body["choices"][0]["finish_reason"] = "length"
+    fake_post.response = FakeResponse(200, body)
+
+    result = complete(MESSAGES, BASE_URL, "model-x", API_KEY)
+
+    assert result == "The council voted to approve the budget [1] …"
+    assert result.endswith(" …")
+
+
+def test_finish_reason_stop_leaves_text_unchanged(fake_post):
+    body = ok_body("The council voted to approve the budget [1].")
+    body["choices"][0]["finish_reason"] = "stop"
+    fake_post.response = FakeResponse(200, body)
+
+    assert complete(MESSAGES, BASE_URL, "model-x", API_KEY) == (
+        "The council voted to approve the budget [1]."
+    )
+
+
+def test_missing_finish_reason_leaves_text_unchanged(fake_post):
+    fake_post.response = FakeResponse(200, ok_body("Done."))
+
+    assert complete(MESSAGES, BASE_URL, "model-x", API_KEY) == "Done."
+
+
+def test_finish_reason_length_with_empty_content_still_raises(fake_post):
+    body = ok_body("")
+    body["choices"][0]["finish_reason"] = "length"
+    fake_post.response = FakeResponse(200, body)
+
+    with pytest.raises(LLMError, match="empty"):
+        complete(MESSAGES, BASE_URL, "model-x", API_KEY)
+
+
 def test_complete_passes_timeout(fake_post):
     fake_post.response = FakeResponse(200, ok_body())
 

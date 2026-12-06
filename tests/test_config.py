@@ -36,6 +36,7 @@ def test_defaults_when_env_cleared(clean_env: pytest.MonkeyPatch) -> None:
         "nvidia/nemotron-3.5-lightning:free",
     )
     assert settings.llm_max_retries == 2
+    assert settings.llm_max_tokens == 1500
     assert settings.llm_api_key == ""
 
 
@@ -61,6 +62,17 @@ def test_llm_max_retries_int_override(clean_env: pytest.MonkeyPatch) -> None:
     settings = get_settings()
     assert settings.llm_max_retries == 5
     assert isinstance(settings.llm_max_retries, int)
+
+
+def test_llm_max_tokens_default_when_unset(clean_env: pytest.MonkeyPatch) -> None:
+    assert get_settings().llm_max_tokens == 1500
+
+
+def test_llm_max_tokens_int_override(clean_env: pytest.MonkeyPatch) -> None:
+    clean_env.setenv("LLM_MAX_TOKENS", "800")
+    settings = get_settings()
+    assert settings.llm_max_tokens == 800
+    assert isinstance(settings.llm_max_tokens, int)
 
 
 def test_top_k_int_override(clean_env: pytest.MonkeyPatch) -> None:
