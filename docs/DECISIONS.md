@@ -238,4 +238,6 @@ These are listed as open items in `docs/ROADMAP.md`.
 
 **Rejected:** Paying for PRO just for a demo link.
 
-**Not verified:** The Streamlit app passes a local test with the real models, but it has not been deployed. Its memory use against the free tier's limit is unknown, and so is whether the CPU-only torch line in `deploy/streamlit/requirements.txt` resolves as intended there.
+**Result:** Deployed at https://live-newsfeed-rag-sujatro.streamlit.app/. Checked on 2026-12-08: it answers test questions from the eval set with cited sources. A cold start (wake-up plus index build) took about 4 minutes, and the first answer about 20 seconds.
+
+**Not verified:** The app's memory use against the free tier's limit, and how the CPU-only torch line in `deploy/streamlit/requirements.txt` resolved there. A local `uv pip install -r` of that file fails, because uv looks for `requests` only on the PyTorch index, which lacks the pinned version.

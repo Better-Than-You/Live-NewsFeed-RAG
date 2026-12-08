@@ -3,7 +3,7 @@
 The demo answers over a **frozen snapshot of news** (`eval/corpus.jsonl`, 846 articles), not live feeds.
 Without an LLM key it answers in extractive mode.
 
-Status: nothing here has been deployed yet.
+Status: the Streamlit app below is live at https://live-newsfeed-rag-sujatro.streamlit.app/ (checked 2026-12-08). The Docker image and the Spaces route have not been built or deployed.
 
 ## Streamlit Community Cloud (free)
 

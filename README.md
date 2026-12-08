@@ -2,6 +2,8 @@
 
 A retrieval-augmented question-answering system over live news. It ingests RSS feeds, scrapes full articles, indexes them in a vector database, and answers questions with cited sources. The retriever was chosen by measuring three options on a hand-labelled evaluation set.
 
+**Live demo:** [live-newsfeed-rag-sujatro.streamlit.app](https://live-newsfeed-rag-sujatro.streamlit.app/). It searches a frozen snapshot of 846 articles and answers in extractive mode. After a quiet spell the app sleeps, so the first visit can take a few minutes while it wakes up and builds its index.
+
 ![Chat UI answering "Why did Nvidia miss its quarterly filing deadline?" with numbered sources](docs/assets/demo.png)
 
 *The screenshot runs on an index of 846 articles in offline "extractive" mode (no LLM key): the answer is built from the best-matching sentences, each tagged with its source number.*
@@ -107,7 +109,7 @@ pip install -r requirements-dev.txt && python -m pytest -q
 - `.github/workflows/ci.yml` runs the tests on every push.
 - `.github/workflows/ingest.yml` is a scheduled job (every 6 hours) that ingests and indexes, keeping the index in the Actions cache. It has not been run on GitHub yet.
 - `Dockerfile` serves the API with both models and a demo index baked in. It has not been built yet.
-- `deploy/streamlit/` is a small Streamlit front end for a free demo on Streamlit Community Cloud (steps in [docs/DEPLOY.md](docs/DEPLOY.md)). It runs locally in tests but has not been deployed yet. The hosted demo uses a frozen snapshot, not live feeds.
+- `deploy/streamlit/` is a small Streamlit front end for a free demo on Streamlit Community Cloud (steps in [docs/DEPLOY.md](docs/DEPLOY.md)). It is live at https://live-newsfeed-rag-sujatro.streamlit.app/ and uses a frozen snapshot, not live feeds.
 
 ## Design decisions
 
