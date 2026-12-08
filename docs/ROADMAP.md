@@ -3,7 +3,7 @@
 Status: `[ ]` todo, `[~]` doing, `[x]` done. Orchestrator updates this file. One task = one small commit.
 
 ## Step 0 — Scaffold
-- [x] docs/, pytest config
+- [x] AGENTS.md, docs/, `.claude/agents/`, pytest config
 
 ## Step 1 — Ingest + index
 - [x] Article model, ingest, `config.py`, chunker (stable IDs), Chroma store, index pipeline

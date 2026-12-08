@@ -16,7 +16,7 @@ Numbers come from `docs/RESULTS.md`.
 - *Dashboards, summaries, alerts.* More to build, and they do not show RAG any better than a chatbot does.
 
 **Rules set before any code:**
-- Docs first (`docs/`).
+- Docs and agent files first (`AGENTS.md`, `docs/`, `.claude/agents/`).
 - A strong model plans and reviews. Cheap Haiku workers write code, tests, and docs from precise specs. This keeps cost low and forces clear task descriptions.
 - Small commits, one thing at a time.
 - Authorship is always the repo owner. No AI is listed as author or co-author.
