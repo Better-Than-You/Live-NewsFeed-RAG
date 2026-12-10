@@ -22,6 +22,7 @@ def number_sources(chunks: list[RetrievedChunk]) -> list[Source]:
                 url=chunk.url,
                 source=chunk.source,
                 published=chunk.published,
+                passage=chunk.text,
             )
     return list(seen.values())
 

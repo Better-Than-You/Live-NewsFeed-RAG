@@ -18,6 +18,7 @@ Status: `[ ]` todo, `[~]` doing, `[x]` done. Orchestrator updates this file. One
 
 ## Step 4 — Chat interface
 - [x] FastAPI `POST /ask`, `GET /health`, single-page chat UI
+- [x] Chat UI with a sources side panel; each source in `/ask` carries the passage that was retrieved
 
 ## Step 5 — Eval
 - [x] 94 hand-written questions, Hit@k and MRR, results in `docs/RESULTS.md`

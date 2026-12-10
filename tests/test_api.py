@@ -26,7 +26,7 @@ BBC = "www.bbc.com"
 URL_CBC = "https://www.cbc.ca/news/election"
 URL_BBC = "https://www.bbc.com/news/weather"
 NOT_FOUND_TEXT = "I could not find anything relevant in the indexed news."
-SOURCE_KEYS = {"index", "title", "url", "source", "published"}
+SOURCE_KEYS = {"index", "title", "url", "source", "published", "passage"}
 
 
 def make_chunk(
@@ -117,6 +117,7 @@ def test_ask_returns_answer_mode_and_sources(client, collection) -> None:
         assert isinstance(src["url"], str)
         assert isinstance(src["source"], str)
         assert isinstance(src["published"], str)
+        assert src["passage"].strip()
 
 
 def test_ask_source_metadata_matches_stored_article(client, collection) -> None:

@@ -32,7 +32,7 @@ src/newsrag/
   ask.py               retrieve + answer + CLI (python -m newsrag.ask "question")
   api/
     app.py             FastAPI: POST /ask, GET /health, GET / (chat page)
-    static/index.html  single-file chat UI, no external assets
+    static/index.html  single-file chat UI with a sources panel, no external assets
   evaluation/
     metrics.py         Hit@k, MRR
     run.py             build an index from the frozen corpus, compare retrievers
