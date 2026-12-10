@@ -38,6 +38,7 @@ class SourceOut(BaseModel):
     url: str
     source: str
     published: str
+    passage: str
 
 
 class AskResponse(BaseModel):
@@ -108,6 +109,7 @@ def ask_endpoint(req: AskRequest, collection: Any = Depends(collection_dep)) -> 
                 url=s.url,
                 source=s.source,
                 published=s.published,
+                passage=s.passage,
             )
             for s in result.sources
         ],

@@ -48,6 +48,7 @@ class Source:
     url: str
     source: str
     published: str
+    passage: str = ""  # text of the article's best-ranked chunk
 
 
 @dataclass(frozen=True)
