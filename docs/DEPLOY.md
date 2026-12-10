@@ -7,7 +7,7 @@ Status: the Streamlit app below is live at https://live-newsfeed-rag-sujatro.str
 
 ## Streamlit Community Cloud (free)
 
-The app is `deploy/streamlit/streamlit_app.py`. It builds the index on first start (about a minute), then answers questions. It was tested locally with Streamlit's test runner and the real models.
+The app is `deploy/streamlit/streamlit_app.py`. It builds the index on first start (about a minute), then answers questions. It shows the same chat page as the API (`src/newsrag/api/static/index.html`); `deploy/streamlit/bridge.js` carries questions to Python. It was tested locally with Streamlit's test runner and the real models.
 
 1. Go to share.streamlit.io and sign in with GitHub. Allow access to this repository (it is public).
 2. Click "Create app" and fill in:
